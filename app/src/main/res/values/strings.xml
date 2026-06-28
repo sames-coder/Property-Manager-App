@@ -1,0 +1,829 @@
+<resources>
+    <string name="app_name">Firdavs</string>
+    <string name="server_client_id" translatable="false">1050406182679-42b55v04ocmjbe2jrp5res2cac5hvq4q.apps.googleusercontent.com</string>
+
+    <string name="splash_subtitle">Mulk boshqaruv tizimi</string>
+
+
+
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Boshqaruv paneli</string>
+    <string name="category_stats">Kategoriya statistikasi</string>
+
+    <!-- Month Picker -->
+    <string name="month_picker_title">Oy tanlang</string>
+    <string name="month_picker_confirm">Tasdiqlash</string>
+    <string name="month_picker_cancel">Bekor</string>
+
+    <!-- Months -->
+    <string name="month_jan">Yanvar</string>
+    <string name="month_feb">Fevral</string>
+    <string name="month_mar">Mart</string>
+    <string name="month_apr">Aprel</string>
+    <string name="month_may">May</string>
+    <string name="month_jun">Iyun</string>
+    <string name="month_jul">Iyul</string>
+    <string name="month_aug">Avgust</string>
+    <string name="month_sep">Sentyabr</string>
+    <string name="month_oct">Oktyabr</string>
+    <string name="month_nov">Noyabr</string>
+    <string name="month_dec">Dekabr</string>
+
+    <!-- TopBar chips -->
+    <string name="chip_contracts">%1$s shartnoma</string>
+    <string name="chip_rooms">%1$s xona</string>
+    <string name="chip_free_rooms">%1$s bo\'sh xona</string>
+
+    <!-- Income Card -->
+    <string name="income_label">Daromad</string>
+    <string name="income_amount">%1$s so\'m</string>
+
+    <!-- Payment Status Card -->
+    <string name="payment_title">To\'lovlar</string>
+    <string name="payment_paid">To\'lagan</string>
+    <string name="payment_unpaid">To\'lamagan</string>
+    <string name="payment_contract_label">Shartnoma</string>
+    <string name="payment_contract_count">%1$s ta</string>
+
+    <!-- Section -->
+    <string name="section_rooms_title">Xonalar</string>
+    <string name="section_rooms_subtitle">%1$d ta xonalar mavjud</string>
+
+    <!-- Floor Tab -->
+    <string name="floor_tab_label">%1$d-qavat</string>
+
+    <!-- Room Card -->
+    <string name="room_label">Xona</string>
+    <string name="room_capacity">%1$d/%2$d kishi</string>
+    <string name="room_status_full">To\'liq</string>
+    <string name="room_status_empty">Bo\'sh</string>
+    <string name="room_status_partial">Qisman</string>
+    <string name="room_tariff_label">%1$d-tarif</string>
+    <string name="room_tariff_capacity">%1$d/%2$d</string>
+
+    <!-- Room Category -->
+    <string name="category_economy">Economy</string>
+    <string name="category_standard">Standart</string>
+    <string name="category_luxury">Luxury</string>
+
+    <!-- Empty State -->
+    <string name="empty_rooms_title">Xonalar mavjud emas</string>
+    <string name="empty_rooms_subtitle">+ tugmasi orqali xona qo\'shing</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_calendar">Kalendar</string>
+    <string name="cd_settings">Sozlamalar</string>
+    <string name="cd_category_stats">Kategoriya statistikasi</string>
+
+    <!-- Category Stats Dialog -->
+    <string name="stats_dialog_title">Statistika</string>
+    <string name="stats_total">Jami</string>
+    <string name="stats_occupied">Band</string>
+    <string name="stats_free">Bo\'sh</string>
+    <string name="stats_section_rooms">Joy</string>
+    <string name="stats_close">Yopish</string>
+    <string name="stats_occupied_count">%1$d ta band</string>
+    <string name="stats_free_count">%1$d ta bo\'sh</string>
+
+
+    <!-- Update Room Bottom Sheet -->
+    <string name="update_room_header_label">XONA | %1$s</string>
+    <string name="update_room_header_title">Ma\'lumotlarni tahrirlash</string>
+    <string name="update_room_field_number">Xona raqami</string>
+    <string name="update_room_field_capacity">Sig\'im (kishi)</string>
+    <string name="update_room_field_price">Oylik narx (so\'m)</string>
+    <string name="update_room_error_number_blank">Xona raqamini kiriting</string>
+    <string name="update_room_error_capacity_blank">Sig\'imni kiriting</string>
+    <string name="update_room_error_capacity_zero">Sig\'im 0 dan katta bo\'lishi kerak</string>
+    <string name="update_room_error_capacity_min">Kamida %1$d kishi bo\'lishi kerak</string>
+    <string name="update_room_error_price_blank">Narxni kiriting</string>
+    <string name="update_room_error_price_zero">Narx 0 dan katta bo\'lishi kerak</string>
+    <string name="update_room_price_warning">Narx o\'zgarishi aktiv shartnomalarga ta\'sir qiladi</string>
+    <string name="update_room_save">Saqlash</string>
+    <string name="update_room_cancel">Bekor qilish</string>
+
+
+    <!-- Room Detail Screen -->
+    <string name="room_detail_title">%1$s Xona</string>
+    <string name="room_detail_title_fallback">Xona</string>
+    <string name="room_detail_subtitle_occupied">%1$d ta ijarachi | %2$s</string>
+    <string name="room_detail_subtitle_vacant">Bo\'sh | %1$s</string>
+    <string name="room_detail_cd_edit">Tahrirlash</string>
+    <string name="room_detail_cd_delete">O\'chirish</string>
+
+    <!-- Delete Dialog -->
+    <string name="room_delete_dialog_title">Xonani o\'chirish</string>
+    <string name="room_delete_dialog_message">Haqiqatan ham o\'chirmoqchimisiz? Barcha aktiv shartnomalar to\'xtatiladi.</string>
+    <string name="room_delete_confirm">O\'chirish</string>
+    <string name="room_delete_cancel">Bekor qilish</string>
+    <string name="room_delete_success">Xona muvaffaqiyatli o\'chirildi</string>
+
+    <!-- Room Header Card -->
+    <string name="room_header_title">%1$s Xona  | </string>
+    <string name="room_stat_capacity_label">Sig\'im</string>
+    <string name="room_stat_capacity_value">%1$d kishi</string>
+    <string name="room_stat_now_label">Hozir</string>
+    <string name="room_stat_now_value">%1$d / %2$d</string>
+    <string name="room_stat_price_label">Narx</string>
+    <string name="room_tariff_capacity_detail">%1$d / %2$d kishi</string>
+
+    <!-- Tenants Section -->
+    <string name="tenants_section_title">Ijarachilar</string>
+
+    <!-- Tenant Card — payment status -->
+    <string name="payment_status_full">To\'liq</string>
+    <string name="payment_status_partial">Qisman</string>
+    <string name="payment_status_pending">To\'lanmagan</string>
+
+    <!-- Tenant Card — payment lines -->
+    <string name="payment_line_monthly">Oylik narx</string>
+    <string name="payment_line_paid">Bu oy to\'landi</string>
+    <string name="payment_line_debt">Qarz</string>
+
+    <!-- Tenant Card — days -->
+    <string name="tenant_days_living">%1$d kun</string>
+
+    <!-- Tenant Card — action buttons -->
+    <string name="btn_call">Qo\'ng\'iroq</string>
+    <string name="btn_profile">Profil</string>
+    <string name="btn_payment">To\'lov</string>
+
+    <!-- Vacant Card -->
+    <string name="vacant_title">Xona bo\'sh</string>
+    <string name="vacant_subtitle">Yangi shartnoma tuzing</string>
+
+    <!-- formatSom helper -->
+    <string name="format_som">%1$s so\'m</string>
+    <string name="format_contract_end_now">hozir</string>
+    <string name="format_price_per_month">%1$s / oy</string>
+    <string name="format_price_range_per_month">(%1$s – %2$s) so\'m / oy</string>
+    <string name="per_month">/ oy</string>
+    <string name="som_suffix">so\'m</string>
+
+
+    <!-- SettingsScreen — TopAppBar -->
+    <string name="settings_title">Sozlamalar</string>
+
+    <!-- SettingsScreen — Section labels -->
+    <string name="settings_section_appearance">Ko\'rinish</string>
+    <string name="settings_section_drive">Google Drive</string>
+
+    <!-- SettingsScreen — Dark mode row -->
+    <string name="settings_dark_mode">Tungi rejim</string>
+    <string name="settings_dark_mode_on">Yoqilgan</string>
+    <string name="settings_dark_mode_off">O\'chirilgan</string>
+
+    <!-- SettingsScreen — Language row -->
+    <string name="settings_language">Til</string>
+    <string name="settings_language_uzbek">O\'zbek 🇺🇿</string>
+    <string name="settings_language_russian">Русский 🇷🇺</string>
+
+    <!-- SettingsScreen — Drive rows -->
+    <string name="settings_backup_title">Zaxira nusxa olish</string>
+    <string name="settings_backup_subtitle">Ma\'lumotlarni Drive\'ga saqlash</string>
+    <string name="settings_restore_title">Ma\'lumotlarni tiklash</string>
+    <string name="settings_restore_subtitle">Drive\'dan oxirgi zaxirani yuklash</string>
+    <string name="settings_logout_title">Hisobdan chiqish</string>
+
+    <!-- ProfileCard -->
+    <string name="settings_profile_default_name">Google hisob</string>
+    <string name="settings_profile_drive_connected">Drive ulangan</string>
+
+    <!-- LoginPromptCard -->
+    <string name="settings_login_title">Google orqali kiring</string>
+    <string name="settings_login_subtitle">Drive zaxira va tiklash uchun</string>
+
+    <!-- LogoutConfirmDialog -->
+    <string name="settings_logout_dialog_title">Hisobdan chiqish</string>
+    <string name="settings_logout_dialog_message">Quyidagi hisobdan chiqmoqchimisiz?</string>
+    <string name="settings_logout_dialog_warning">Drive zaxira va tiklash imkoniyati o\'chadi.</string>
+    <string name="settings_logout_dialog_confirm">Ha, chiqish</string>
+    <string name="settings_logout_dialog_cancel">Bekor qilish</string>
+
+
+
+
+    <!-- ═══ MonthlyCalendarScreen ═══ -->
+
+    <!-- TopBar — navigation arrows (contentDescription) -->
+    <string name="calendar_prev_month">Oldingi oy</string>
+    <string name="calendar_next_month">Keyingi oy</string>
+
+    <!-- MonthPickerDialog -->
+    <string name="calendar_pick_month">Oy tanlang</string>
+    <string name="calendar_dialog_close">Yopish</string>
+
+    <!-- YearPickerDialog -->
+    <string name="calendar_pick_year">Yil tanlang</string>
+
+    <!-- Months -->
+    <string-array name="calendar_months">
+        <item>Yanvar</item>
+        <item>Fevral</item>
+        <item>Mart</item>
+        <item>Aprel</item>
+        <item>May</item>
+        <item>Iyun</item>
+        <item>Iyul</item>
+        <item>Avgust</item>
+        <item>Sentabr</item>
+        <item>Oktabr</item>
+        <item>Noyabr</item>
+        <item>Dekabr</item>
+    </string-array>
+
+    <!-- Week days (short) -->
+    <string-array name="calendar_week_days">
+        <item>Du</item>
+        <item>Se</item>
+        <item>Ch</item>
+        <item>Pa</item>
+        <item>Ju</item>
+        <item>Sh</item>
+        <item>Ya</item>
+    </string-array>
+
+    <!-- ═══ DailyDetails ═══ -->
+
+    <!-- Section labels -->
+    <string name="calendar_section_contracts">Shartnomalar</string>
+    <string name="calendar_section_payments">To\'lovlar | %d kishi</string>
+    <string name="calendar_section_ended_contracts">Tugatilgan shartnomalar | %d ta</string>
+
+    <!-- Stat card labels -->
+    <string name="calendar_stat_paid">To\'landi</string>
+    <string name="calendar_stat_partial">Qisman</string>
+    <string name="calendar_stat_overdue">Qarzdor</string>
+    <string name="calendar_stat_pending">Kutmoqda</string>
+
+    <!-- Empty day state -->
+    <string name="calendar_no_data_for_day">Bu kun uchun ma\'lumot yo\'q</string>
+
+    <!-- EmptySelectionHint -->
+    <string name="calendar_select_day_hint">Kun tanlang</string>
+
+    <!-- ═══ TenantPaymentRow ═══ -->
+
+    <!-- Status badge labels -->
+    <string name="calendar_status_paid">To\'landi</string>
+    <string name="calendar_status_partial">Qisman to\'landi</string>
+    <string name="calendar_status_overdue">Qarzdor</string>
+    <string name="calendar_status_pending">Kutilmoqda</string>
+    <string name="calendar_status_cancelled">Bekor</string>
+
+    <!-- Room + overdue text -->
+    <string name="calendar_room_label">%s-xona</string>
+    <string name="calendar_days_overdue"> | %d kun kechigdi</string>
+
+    <!-- Amount format -->
+    <string name="calendar_amount_format">%s so\'m</string>
+    <string name="calendar_amount_zero">0 so\'m</string>
+
+    <!-- ═══ ErrorState ═══ -->
+
+    <string name="calendar_error_default">Xatolik</string>
+    <string name="calendar_retry">Qayta urinish</string>
+
+    <!-- ═══ ViewModel — event titles/descriptions ═══ -->
+
+    <string name="calendar_event_contract_started">%s — shartnoma tuzildi</string>
+    <string name="calendar_event_contract_ended">%s — shartnoma tugadi</string>
+    <string name="calendar_event_room_label">%s-Xona | %s</string>
+    <string name="calendar_event_room_only">%s-Xona</string>
+
+    <!-- ViewModel — fallback names -->
+    <string name="calendar_unknown_tenant">Noma\'lum ijarachi</string>
+    <string name="calendar_room_fallback">—</string>
+
+    <!-- ViewModel — error -->
+    <string name="calendar_error_occurred">Xatolik yuz berdi</string>
+
+
+
+
+    <!-- TopAppBar -->
+    <string name="add_screen_title">Ma\'lumot qo\'shish</string>
+
+    <!-- Section hint -->
+    <string name="add_screen_hint">Nima qo\'shmoqchisiz?</string>
+
+    <!-- Options -->
+    <string name="add_option_room_title">Xona qo\'shish</string>
+    <string name="add_option_room_desc">Yangi xona va uning parametrlarini kiritish</string>
+
+    <string name="add_option_tenant_title">Ijarachi qo\'shish</string>
+    <string name="add_option_tenant_desc">Yangi ijarachi ma\'lumotlarini kiritish</string>
+
+    <string name="add_option_payment_title">To\'lov qo\'shish</string>
+    <string name="add_option_payment_desc">Ijarachidan to\'lov qabul qilish</string>
+
+
+
+    <!-- ═══ AddRoomScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="add_room_title">Yangi xona</string>
+
+    <!-- Section titles -->
+    <string name="add_room_section_room">Xona</string>
+    <string name="add_room_section_tariff">Tarif</string>
+
+    <!-- Save button -->
+    <string name="add_room_save">Saqlash</string>
+
+    <!-- ── Xona bo'limi ── -->
+
+    <!-- Room number field -->
+    <string name="add_room_number_label">Xona raqami</string>
+    <string name="add_room_number_placeholder">12</string>
+    <string name="add_room_number_error_zero">0 bo\'lishi mumkin emas</string>
+
+    <!-- Floor segmented control -->
+    <string name="add_room_floor_label">Qavat</string>
+    <string-array name="add_room_floor_options">
+        <item>1-qavat</item>
+        <item>2-qavat</item>
+    </string-array>
+
+    <!-- Category segmented control -->
+    <string name="add_room_category_label">Kategoriya</string>
+    <string-array name="add_room_category_options">
+        <item>Ekonom</item>
+        <item>Standart</item>
+        <item>Lyuks</item>
+    </string-array>
+
+    <!-- ── Tarif bo'limi ── -->
+
+    <!-- Parted toggle -->
+    <string name="add_room_parted_title">Bo\'lingan xona</string>
+    <string name="add_room_parted_subtitle">Ikki xil narx — karavot / joy</string>
+
+    <!-- Tariff divider labels -->
+    <string name="add_room_tariff_1">1-tarif</string>
+    <string name="add_room_tariff_2">2-tarif</string>
+
+    <!-- Price field -->
+    <string name="add_room_price_label">Oylik narx</string>
+    <string name="add_room_price_placeholder">0</string>
+    <string name="add_room_price_suffix">so\'m</string>
+    <string name="add_room_price_error">0 dan katta bo\'lishi kerak</string>
+
+    <!-- Capacity field -->
+    <string name="add_room_capacity_label">Sig\'im</string>
+    <string name="add_room_capacity_placeholder">0</string>
+    <string name="add_room_capacity_suffix">kishi</string>
+    <string name="add_room_capacity_error_zero">0 bo\'lishi mumkin emas</string>
+    <string name="add_room_capacity_error_max">100 dan oshmasin</string>
+
+
+    <!-- ═══ AddTenantScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="add_tenant_title">Yangi ijarachi</string>
+
+    <!-- Scan button -->
+    <string name="add_tenant_scan_passport">Pasportni skanerlash</string>
+
+    <!-- Section titles -->
+    <string name="add_tenant_section_info">Ma\'lumotlar</string>
+    <string name="add_tenant_section_placement">Joylashtirish</string>
+
+    <!-- Save button -->
+    <string name="add_tenant_save">Joylashtirish</string>
+
+    <!-- Camera permission denied -->
+    <string name="add_tenant_camera_denied">Kameraga ruxsat berilmagan!</string>
+
+    <!-- ── Ma\'lumotlar bo\'limi ── -->
+
+    <!-- Name field -->
+    <string name="add_tenant_name_label">Ism Familiya</string>
+    <string name="add_tenant_name_placeholder">To\'liq ismni kiriting</string>
+
+    <!-- Birth date field -->
+    <string name="add_tenant_birth_date_label">Tug\'ilgan sanasi</string>
+    <string name="add_tenant_birth_date_placeholder">Tug\'ilgan kunni tanlang</string>
+
+    <!-- Document field -->
+    <string name="add_tenant_document_label">Pasport / Hujjat</string>
+    <string name="add_tenant_document_placeholder">AA 1234567</string>
+
+    <!-- Phone field -->
+    <string name="add_tenant_phone_label">Telefon raqami</string>
+    <string name="add_tenant_phone_placeholder">+998 90 123 45 67</string>
+
+    <!-- ── Joylashtirish bo\'limi ── -->
+
+    <!-- Check-in date field -->
+    <string name="add_tenant_checkin_label">Kelgan sana</string>
+
+    <!-- ── RoomSelectorField ── -->
+
+    <string name="add_tenant_room_field_label">Xona va tarif</string>
+    <string name="add_tenant_room_not_selected">Xonani tanlang</string>
+    <string name="add_tenant_room_no_tariff">%d-Xona tanlandi, tarif tanlanmagan</string>
+    <!-- %1$s = room number, %2$s = price, e.g. "12-Xona  |  500k so\'m/oy" -->
+    <string name="add_tenant_room_selected">%1$s-Xona  |  %2$s so\'m/oy</string>
+    <string name="add_tenant_tariff_parted">Bo\'lingan tarif</string>
+    <string name="add_tenant_tariff_main">Asosiy tarif</string>
+    <!-- %1$s = label, %2$d = capacity, e.g. "Asosiy tarif • 4 joy" -->
+    <string name="add_tenant_tariff_subtitle">%1$s • %2$d joy</string>
+
+    <!-- ── RoomSelectionBottomSheet — step 1 ── -->
+
+    <string name="add_tenant_sheet_room_title">Xona tanlang</string>
+    <string name="add_tenant_sheet_room_subtitle">Bo\'sh joy mavjud xonalardan birini tanlang</string>
+
+    <!-- ── RoomSelectionBottomSheet — step 2 ── -->
+
+    <!-- %d = room number -->
+    <string name="add_tenant_sheet_tariff_title">%s-Xona uchun tarif tanlang</string>
+    <string name="add_tenant_sheet_tariff_subtitle">Qaysi tarif bo\'yicha joylashtirilsin?</string>
+    <string name="add_tenant_sheet_back">Orqaga</string>
+
+    <!-- ── TariffSelectionCard ── -->
+
+    <!-- %d = tariff index+1 -->
+    <string name="add_tenant_tariff_parted_label">%d-tarif (bo\'lingan)</string>
+    <!-- "%s so\'m / oy" — %s = formatted price -->
+    <string name="add_tenant_tariff_price">%s so\'m / oy</string>
+    <string name="add_tenant_tariff_full">To\'lgan</string>
+    <!-- %d = available count -->
+    <string name="add_tenant_tariff_available">%d bo\'sh joy</string>
+
+    <!-- ── RoomGridCard ── -->
+
+    <!-- %d = room number -->
+    <string name="add_tenant_room_card_title">%s Xona</string>
+    <!-- "%s so\'m" — %s = formatted price -->
+    <string name="add_tenant_room_price">%s so\'m</string>
+    <!-- %d = tariff count -->
+    <string name="add_tenant_room_tariff_count">%d tarif</string>
+    <string name="add_tenant_room_full">To\'lgan</string>
+    <!-- %1$d = occupied, %2$d = capacity -->
+    <string name="add_tenant_room_occupancy">%1$d/%2$d o\'rin</string>
+
+    <!-- ── EmptyRoomsPlaceholder ── -->
+
+    <string name="add_tenant_no_rooms">Hozircha xonalar mavjud emas</string>
+
+    <!-- ── TenantPhotoField ── -->
+
+    <string name="add_tenant_photo_label">Ijarachi rasmi</string>
+    <string name="add_tenant_photo_hint_empty">Skanerlashda avtomatik olinadi yoki qo\'lda tanlang</string>
+    <string name="add_tenant_photo_hint_set">Skanerdan olindi yoki qo\'lda tanlandi</string>
+    <string name="add_tenant_photo_gallery">Galereyadan tanlash</string>
+    <string name="add_tenant_photo_delete">O\'chirish</string>
+    <string name="add_tenant_photo_content_desc">Ijarachi rasmi</string>
+
+    <!-- money() helper suffix -->
+    <string name="add_tenant_money_suffix">so\'m</string>
+
+
+
+
+    <!-- ═══ AddPaymentScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="add_payment_title">To\'lovni tasdiqlash</string>
+
+    <!-- Section titles -->
+    <string name="add_payment_section_tenant">Ijarachi</string>
+    <string name="add_payment_section_period">To\'lov davri</string>
+    <string name="add_payment_section_details">To\'lov ma\'lumotlari</string>
+
+    <!-- Save button -->
+    <string name="add_payment_confirm">To\'lovni tasdiqlash</string>
+
+    <!-- ── PeriodPickerField ── -->
+
+    <string name="add_payment_period_month_label">Qaysi oy</string>
+    <string name="add_payment_period_date_label">Sana</string>
+
+    <!-- ── TenantSelectorField ── -->
+
+    <string name="add_payment_tenant_label">Ijarachi</string>
+    <string name="add_payment_tenant_not_selected">Ijarachini tanlang</string>
+    <!-- %1$s = tenant name, %2$s = room number -->
+    <string name="add_payment_tenant_selected">%1$s | %2$s-Xona</string>
+
+    <!-- ── DebtSummaryCard ── -->
+
+    <string name="add_payment_debt_contract_price">Shartnoma narxi</string>
+    <string name="add_payment_debt_paid">To\'liq to\'langan</string>
+    <string name="add_payment_debt_remaining">Qarz qoldi</string>
+
+    <!-- ── Payment details fields ── -->
+
+    <string name="add_payment_amount_label">Summa</string>
+    <string name="add_payment_amount_placeholder">0</string>
+    <string name="add_payment_amount_suffix">so\'m</string>
+
+    <string name="add_payment_note_label">Izoh</string>
+    <string name="add_payment_note_placeholder">Ixtiyoriy</string>
+
+    <!-- ── AppDatePickerDialog ── -->
+
+    <string name="add_payment_date_confirm">Tasdiqlash</string>
+    <string name="add_payment_date_cancel">Bekor qilish</string>
+
+    <!-- ── MonthYearPickerDialog ── -->
+
+    <string name="add_payment_period_dialog_title">To\'lov davri</string>
+    <string name="add_payment_period_dialog_subtitle">Qaysi oy uchun to\'lov qabul qilinmoqda?</string>
+    <string name="add_payment_period_month">Oy</string>
+    <string name="add_payment_period_year">Yil</string>
+    <string name="add_payment_period_cancel">Bekor</string>
+    <string name="add_payment_period_confirm">Tasdiqlash</string>
+
+    <!-- ── TenantSelectionBottomSheet ── -->
+
+    <string name="add_payment_sheet_title">Ijarachini tanlang</string>
+    <string name="add_payment_sheet_subtitle">Faol shartnomaga ega ijarachilar ro\'yxati</string>
+    <string name="add_payment_sheet_empty">Faol ijarachilar topilmadi</string>
+
+    <!-- ── ContractGridCard ── -->
+
+    <!-- %s = room number -->
+    <string name="add_payment_room_label">%s Xona</string>
+
+    <!-- ── monthName() helper — months list ── -->
+    <string-array name="add_payment_months">
+        <item>Yanvar</item>
+        <item>Fevral</item>
+        <item>Mart</item>
+        <item>Aprel</item>
+        <item>May</item>
+        <item>Iyun</item>
+        <item>Iyul</item>
+        <item>Avgust</item>
+        <item>Sentyabr</item>
+        <item>Oktyabr</item>
+        <item>Noyabr</item>
+        <item>Dekabr</item>
+    </string-array>
+
+
+
+
+
+    <!-- ═══ TenantListScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="tenant_list_title">Ijarachilar</string>
+    <!-- %1$d = active count, %2$d = archived count -->
+    <string name="tenant_list_subtitle">%1$d faol | %2$d arxiv</string>
+
+    <!-- SearchBar -->
+    <string name="tenant_list_search_placeholder">Ism yoki telefon...</string>
+    <string name="tenant_list_search_clear">Tozalash</string>
+
+    <!-- Month names (FilterChip + MonthPickerDialog) -->
+    <string-array name="tenant_list_months">
+        <item>Yanvar</item>
+        <item>Fevral</item>
+        <item>Mart</item>
+        <item>Aprel</item>
+        <item>May</item>
+        <item>Iyun</item>
+        <item>Iyul</item>
+        <item>Avgust</item>
+        <item>Sentyabr</item>
+        <item>Oktyabr</item>
+        <item>Noyabr</item>
+        <item>Dekabr</item>
+    </string-array>
+
+    <!-- ── GroupHeader labels ── -->
+
+    <string name="tenant_group_paid_full">To\'liq to\'lagan</string>
+    <string name="tenant_group_paid_partial">Qisman to\'lagan</string>
+    <string name="tenant_group_not_paid">To\'lamagan</string>
+    <string name="tenant_group_archived">Arxiv</string>
+
+    <!-- ── TenantCard — contract status badges ── -->
+
+    <string name="tenant_status_active">Faol</string>
+    <string name="tenant_status_finished">Tugagan</string>
+
+    <!-- ── TenantCard — payment status badges ── -->
+
+    <string name="tenant_payment_full">To\'liq</string>
+    <string name="tenant_payment_partial">Qisman</string>
+    <string name="tenant_payment_pending">To\'lanmagan</string>
+
+    <!-- ── EmptyState ── -->
+
+    <!-- %s = search query -->
+    <string name="tenant_empty_search">"%s" topilmadi</string>
+    <string name="tenant_empty_no_data">Bu oy uchun ma\'lumot yo\'q</string>
+    <string name="tenant_empty_search_hint">Ism yoki telefon raqamni tekshiring</string>
+
+
+
+
+    <!-- ══════════════════════════════════════════════
+         TenantDetailsScreen — TopAppBar
+    ════════════════════════════════════════════════ -->
+    <string name="tenant_title">Ijarachi</string>
+    <string name="action_edit">Tahrirlash</string>
+    <string name="action_delete">O\'chirish</string>
+    <string name="action_terminate">Tugatish</string>
+
+    <!-- ══════════════════════════════════════════════
+         TerminateContractDialog
+    ════════════════════════════════════════════════ -->
+    <string name="terminate_dialog_title">Shartnomani tugatish</string>
+    <!-- %1$s = roomLabel ("Xona 5" kabi) -->
+    <string name="terminate_dialog_message">Ijarachi %1$s dan chiqib ketadi va shartnoma tugagan deb belgilanadi. Bu amalni qaytarib bo\'lmaydi.</string>
+    <string name="terminate_confirm">Ha, tugatish</string>
+    <string name="action_cancel">Bekor qilish</string>
+
+    <!-- ══════════════════════════════════════════════
+         DeleteTenantDialog
+    ════════════════════════════════════════════════ -->
+    <string name="delete_tenant_title">Ijarachini o\'chirish</string>
+    <string name="delete_tenant_message">Haqiqatan ham ushbu ijarachini o\'chirmoqchimisiz? Bu amalni ortga qaytarib bo\'lmaydi.</string>
+    <string name="delete_tenant_confirm">O\'chirish</string>
+    <string name="delete_tenant_success">Ijarachi muvaffaqiyatli o\'chirildi</string>
+
+    <!-- ══════════════════════════════════════════════
+         TenantProfileCard — action buttons
+    ════════════════════════════════════════════════ -->
+    <string name="action_call">Qo\'ng\'iroq</string>
+    <string name="action_telegram">Telegram</string>
+    <string name="action_document">Hujjat</string>
+
+    <!-- ══════════════════════════════════════════════
+         DocumentInfoDialog
+    ════════════════════════════════════════════════ -->
+    <string name="document_dialog_title">Hujjat ma\'lumoti</string>
+    <string name="document_field_name">Ism Familiya</string>
+    <string name="document_field_birth_date">Tug\'ilgan sana</string>
+    <string name="document_field_serial">Seriya va raqam</string>
+    <string name="document_not_entered">Kiritilmagan</string>
+    <string name="action_close">Yopish</string>
+
+    <!-- ══════════════════════════════════════════════
+         TenantAvatar — content description
+    ════════════════════════════════════════════════ -->
+    <string name="tenant_photo_cd">Ijarachi rasmi</string>
+    <string name="photo_close_cd">Yopish</string>
+
+    <!-- ══════════════════════════════════════════════
+         ContractCard
+    ════════════════════════════════════════════════ -->
+    <string name="contract_card_title">Shartnoma</string>
+    <string name="contract_room_label">Xona</string>
+    <string name="contract_amount_label">Summasi</string>
+    <!-- %1$s = xona raqami -->
+    <string name="contract_room_value">%1$s-Xona</string>
+    <string name="contract_room_fallback">xonadan</string>
+    <string name="contract_room_from">%1$s-xonadan</string>
+
+
+
+    <string name="contract_room_closed">Xona yopildi</string>
+    <string name="contract_previous_title">Avvalgi shartnomalar (%1$d)</string>
+
+    <!-- ContractStatusPill -->
+    <string name="contract_status_active">Faol</string>
+    <string name="contract_status_finished">Tugagan</string>
+
+
+    <!-- ══════════════════════════════════════════════
+         PaymentsHistoryCard
+    ════════════════════════════════════════════════ -->
+    <string name="payments_card_title">To\'lovlar tarixi</string>
+    <string name="payments_archive_label">Arxiv</string>
+    <string name="payments_empty">To\'lovlar tarixi bo\'sh</string>
+
+    <!-- ══════════════════════════════════════════════
+         EmptyContractsState
+    ════════════════════════════════════════════════ -->
+    <string name="contracts_empty">Shartnomalar topilmadi</string>
+
+    <!-- ══════════════════════════════════════════════
+         Sana formati — formatContractPeriod
+         %1$s = boshlanish, %2$s = tugash
+    ════════════════════════════════════════════════ -->
+    <string name="contract_period">%1$s — %2$s</string>
+    <string name="contract_period_open_end">hozirgacha</string>
+
+    <!-- ══════════════════════════════════════════════
+         Pul formati — formatSom
+         %1$s = raqam
+    ════════════════════════════════════════════════ -->
+    <string name="amount_som">%1$s so\'m</string>
+
+    <!-- ══════════════════════════════════════════════
+         Oy nomlari (PaymentGroupRow)
+    ════════════════════════════════════════════════ -->
+    <string-array name="month_names">
+        <item>Yanvar</item>
+        <item>Fevral</item>
+        <item>Mart</item>
+        <item>Aprel</item>
+        <item>May</item>
+        <item>Iyun</item>
+        <item>Iyul</item>
+        <item>Avgust</item>
+        <item>Sentyabr</item>
+        <item>Oktyabr</item>
+        <item>Noyabr</item>
+        <item>Dekabr</item>
+    </string-array>
+
+
+
+
+
+    <!-- ══════════════════════════════════════════════
+     UpdateTenantSheet — values/strings.xml (UZB)
+════════════════════════════════════════════════ -->
+
+    <string name="update_tenant_title">Ijarachini tahrirlash</string>
+
+    <string name="update_tenant_field_name">To\'liq ism</string>
+    <string name="update_tenant_field_phone">Telefon raqam</string>
+    <string name="update_tenant_field_passport">Pasport ma\'lumotlari</string>
+
+    <string name="update_tenant_error_name">Ismni to\'liq kiriting</string>
+    <string name="update_tenant_error_phone">Kamida 9 ta raqam kiriting</string>
+
+    <!-- %1$s = "21.06.2026" kabi sana -->
+    <string name="update_tenant_birth_date">Tug\'ilgan sana: %1$s</string>
+    <string name="update_tenant_birth_date_unknown">Noma\'lum</string>
+
+    <string name="update_tenant_date_pick">Tanlash</string>
+    <string name="update_tenant_save">Saqlash</string>
+
+
+
+    <string name="add_tenant_telegram_label">Telegram username</string>
+    <string name="add_tenant_telegram_placeholder">username</string>
+    <string name="telegram_username_missing">Telegram username kiritilmagan</string>
+    <string name="update_tenant_field_telegram">Telegram foydalanuvchi nomi</string>
+
+
+
+
+
+
+    <!-- Dialog titles & buttons -->
+    <string name="id_card_scanner_title">ID Kartani Skaner Qilish</string>
+    <string name="id_card_scanner_description">ID kartasining old tomonini kameraga ko\'rsating</string>
+    <string name="id_card_scanner_close">Yopish</string>
+    <string name="id_card_scanner_retry">Qayta urish</string>
+
+    <!-- Scan hints -->
+    <string name="scan_hint_align_card">ID kartaning old tomonini ramkaga joylashtiring</string>
+    <string name="scan_hint_hold_still">Zo\'r! Bir oz ushlab turing...</string>
+    <string name="scan_hint_too_far">Yaqinroq keling — matn aniqroq ko\'rinishi kerak</string>
+    <string name="scan_hint_too_dark">Ko\'proq yorug\'lik kerak — yorqinroq joyga o\'ting</string>
+    <string name="scan_hint_processing">Ma\'lumotlar qayta ishlanmoqda, biroz kuting...</string>
+    <string name="scan_hint_success">✓ Ma\'lumotlar muvaffaqiyatli o\'qildi!</string>
+    <string name="scan_progress_confidence">Ishonch darajasi: %d%%</string>
+
+    <!-- Results -->
+    <string name="scanner_result_confirm">Malumotlar tasdiqlandi</string>
+    <string name="scanner_result_use_data">Bu ma\'lumotlarni ishlatish</string>
+    <string name="scanner_result_rescan">Qayta skaner qilish</string>
+
+    <!-- Errors -->
+    <string name="scanner_error_no_camera">Kamera mavjud emas</string>
+    <string name="scanner_error_permission">Kamera ruxsati berilmagan</string>
+    <string name="scanner_error_face_not_found">Yuz topilmadi. Qayta urish.</string>
+    <string name="scanner_error_low_quality">Sifat juda past. Qayta urish.</string>
+
+
+
+    <!-- Tariff Field Errors -->
+    <string name="tariff_price_error_zero">0 dan katta bo\'lishi kerak</string>
+    <string name="tariff_capacity_error_zero">0 bo\'lishi mumkin emas</string>
+    <string name="tariff_capacity_error_max">100 dan oshmasin</string>
+
+    <string name="tariff_section_label">Tarif %1$d</string>
+
+
+    <string name="payment_error_already_paid">Bu oy uchun to\'lov allaqachon yopilgan!</string>
+    <string name="payment_error_amount_exceeds">Kiritilgan summa qarzdan ko\'p!</string>
+    <string name="payment_success">To\'lov muvaffaqiyatli saqlandi</string>
+    <string name="payment_error_generic">Xatolik: %1$s</string>
+
+
+    <string name="payments_stat_count">To\'lovlar</string>
+    <string name="payments_stat_total">Jami</string>
+    <string name="payments_stat_years">Yillar</string>
+
+    <string name="year_group_info">%1$d oy | %2$d to\'lov</string>
+
+
+    <string name="payment_count_text">%d to\'lov</string>
+
+
+
+
+</resources>

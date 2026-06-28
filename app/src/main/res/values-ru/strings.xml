@@ -1,0 +1,811 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Firdavs</string>
+    <string name="splash_subtitle">Система управления недвижимостью</string>
+
+
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Панель управления</string>
+    <string name="category_stats">Статистика категорий</string>
+
+    <!-- Month Picker -->
+    <string name="month_picker_title">Выберите месяц</string>
+    <string name="month_picker_confirm">Подтвердить</string>
+    <string name="month_picker_cancel">Отмена</string>
+
+    <!-- Months -->
+    <string name="month_jan">Январь</string>
+    <string name="month_feb">Февраль</string>
+    <string name="month_mar">Март</string>
+    <string name="month_apr">Апрель</string>
+    <string name="month_may">Май</string>
+    <string name="month_jun">Июнь</string>
+    <string name="month_jul">Июль</string>
+    <string name="month_aug">Август</string>
+    <string name="month_sep">Сентябрь</string>
+    <string name="month_oct">Октябрь</string>
+    <string name="month_nov">Ноябрь</string>
+    <string name="month_dec">Декабрь</string>
+
+    <!-- TopBar chips -->
+    <string name="chip_contracts">%1$s договоров</string>
+    <string name="chip_rooms">%1$s комнат</string>
+    <string name="chip_free_rooms">%1$s своб. комнат</string>
+
+    <!-- Income Card -->
+    <string name="income_label">Доход</string>
+    <string name="income_amount">%1$s сум</string>
+
+    <!-- Payment Status Card -->
+    <string name="payment_title">Платежи</string>
+    <string name="payment_paid">Оплатили</string>
+    <string name="payment_unpaid">Не оплатили</string>
+    <string name="payment_contract_label">Договор</string>
+    <string name="payment_contract_count">%1$s шт.</string>
+
+    <!-- Section -->
+    <string name="section_rooms_title">Комнаты</string>
+    <string name="section_rooms_subtitle">Всего %1$d комнат</string>
+
+    <!-- Floor Tab -->
+    <string name="floor_tab_label">%1$d этаж</string>
+
+    <!-- Room Card -->
+    <string name="room_label">Комната</string>
+    <string name="room_capacity">%1$d/%2$d чел.</string>
+    <string name="room_status_full">Занято</string>
+    <string name="room_status_empty">Свободно</string>
+    <string name="room_status_partial">Частично</string>
+    <string name="room_tariff_label">Тариф %1$d</string>
+    <string name="room_tariff_capacity">%1$d/%2$d</string>
+
+    <!-- Room Category -->
+    <string name="category_economy">Эконом</string>
+    <string name="category_standard">Стандарт</string>
+    <string name="category_luxury">Люкс</string>
+
+    <!-- Empty State -->
+    <string name="empty_rooms_title">Комнат нет</string>
+    <string name="empty_rooms_subtitle">Добавьте комнату кнопкой +</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_calendar">Календарь</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="cd_category_stats">Статистика категорий</string>
+
+    <!-- Category Stats Dialog -->
+    <string name="stats_dialog_title">Статистика</string>
+    <string name="stats_total">Всего</string>
+    <string name="stats_occupied">Занято</string>
+    <string name="stats_free">Свободно</string>
+    <string name="stats_section_rooms">Места</string>
+    <string name="stats_close">Закрыть</string>
+    <string name="stats_occupied_count">%1$d занято</string>
+    <string name="stats_free_count">%1$d свободно</string>
+
+
+
+    <!-- Update Room Bottom Sheet -->
+    <string name="update_room_header_label">КОМНАТА | %1$s</string>
+    <string name="update_room_header_title">Редактирование данных</string>
+    <string name="update_room_field_number">Номер комнаты</string>
+    <string name="update_room_field_capacity">Вместимость (чел.)</string>
+    <string name="update_room_field_price">Месячная цена (сум)</string>
+    <string name="update_room_error_number_blank">Введите номер комнаты</string>
+    <string name="update_room_error_capacity_blank">Введите вместимость</string>
+    <string name="update_room_error_capacity_zero">Вместимость должна быть больше 0</string>
+    <string name="update_room_error_capacity_min">Минимум %1$d чел.</string>
+    <string name="update_room_error_price_blank">Введите цену</string>
+    <string name="update_room_error_price_zero">Цена должна быть больше 0</string>
+    <string name="update_room_price_warning">Изменение цены повлияет на активные договоры</string>
+    <string name="update_room_save">Сохранить</string>
+    <string name="update_room_cancel">Отмена</string>
+
+
+    <!-- Room Detail Screen -->
+    <string name="room_detail_title">Комната %1$s</string>
+    <string name="room_detail_title_fallback">Комната</string>
+    <string name="room_detail_subtitle_occupied">%1$d жильцов | %2$s</string>
+    <string name="room_detail_subtitle_vacant">Свободно | %1$s</string>
+    <string name="room_detail_cd_edit">Редактировать</string>
+    <string name="room_detail_cd_delete">Удалить</string>
+
+    <!-- Delete Dialog -->
+    <string name="room_delete_dialog_title">Удалить комнату</string>
+    <string name="room_delete_dialog_message">Вы уверены? Все активные договоры будут прекращены.</string>
+    <string name="room_delete_confirm">Удалить</string>
+    <string name="room_delete_cancel">Отмена</string>
+    <string name="room_delete_success">Комната успешно удалена</string>
+
+    <!-- Room Header Card -->
+    <string name="room_header_title">Комната %1$s  | </string>
+    <string name="room_stat_capacity_label">Вместим.</string>
+    <string name="room_stat_capacity_value">%1$d чел.</string>
+    <string name="room_stat_now_label">Сейчас</string>
+    <string name="room_stat_now_value">%1$d / %2$d</string>
+    <string name="room_stat_price_label">Цена</string>
+    <string name="room_tariff_capacity_detail">%1$d / %2$d чел.</string>
+
+    <!-- Tenants Section -->
+    <string name="tenants_section_title">Жильцы</string>
+
+    <!-- Tenant Card — payment status -->
+    <string name="payment_status_full">Оплачено</string>
+    <string name="payment_status_partial">Частично</string>
+    <string name="payment_status_pending">Не оплачено</string>
+
+    <!-- Tenant Card — payment lines -->
+    <string name="payment_line_monthly">Месячная цена</string>
+    <string name="payment_line_paid">Оплачено в этом месяце</string>
+    <string name="payment_line_debt">Долг</string>
+
+    <!-- Tenant Card — days -->
+    <string name="tenant_days_living">%1$d дней</string>
+
+    <!-- Tenant Card — action buttons -->
+    <string name="btn_call">Звонок</string>
+    <string name="btn_profile">Профиль</string>
+    <string name="btn_payment">Оплата</string>
+
+    <!-- Vacant Card -->
+    <string name="vacant_title">Комната свободна</string>
+    <string name="vacant_subtitle">Оформите новый договор</string>
+
+    <!-- formatSom helper -->
+    <string name="format_som">%1$s сум</string>
+    <string name="format_contract_end_now">сейчас</string>
+    <string name="format_price_per_month">%1$s / мес.</string>
+    <string name="format_price_range_per_month">(%1$s – %2$s) сум / мес.</string>
+    <!-- values-ru -->
+    <string name="per_month">/ мес.</string>
+    <string name="som_suffix">сум</string>
+
+
+    <!-- SettingsScreen — TopAppBar -->
+    <string name="settings_title">Настройки</string>
+
+    <!-- SettingsScreen — Section labels -->
+    <string name="settings_section_appearance">Внешний вид</string>
+    <string name="settings_section_drive">Google Drive</string>
+
+    <!-- SettingsScreen — Dark mode row -->
+    <string name="settings_dark_mode">Тёмный режим</string>
+    <string name="settings_dark_mode_on">Включён</string>
+    <string name="settings_dark_mode_off">Выключен</string>
+
+    <!-- SettingsScreen — Language row -->
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_uzbek">O\'zbek 🇺🇿</string>
+    <string name="settings_language_russian">Русский 🇷🇺</string>
+
+    <!-- SettingsScreen — Drive rows -->
+    <string name="settings_backup_title">Создать резервную копию</string>
+    <string name="settings_backup_subtitle">Сохранить данные на Drive</string>
+    <string name="settings_restore_title">Восстановить данные</string>
+    <string name="settings_restore_subtitle">Загрузить последнюю копию с Drive</string>
+    <string name="settings_logout_title">Выйти из аккаунта</string>
+
+    <!-- ProfileCard -->
+    <string name="settings_profile_default_name">Аккаунт Google</string>
+    <string name="settings_profile_drive_connected">Drive подключён</string>
+
+    <!-- LoginPromptCard -->
+    <string name="settings_login_title">Войти через Google</string>
+    <string name="settings_login_subtitle">Для резервного копирования и восстановления</string>
+
+    <!-- LogoutConfirmDialog -->
+    <string name="settings_logout_dialog_title">Выйти из аккаунта</string>
+    <string name="settings_logout_dialog_message">Вы хотите выйти из этого аккаунта?</string>
+    <string name="settings_logout_dialog_warning">Резервное копирование и восстановление будут недоступны.</string>
+    <string name="settings_logout_dialog_confirm">Да, выйти</string>
+    <string name="settings_logout_dialog_cancel">Отмена</string>
+
+
+    <!-- ═══ MonthlyCalendarScreen ═══ -->
+
+    <!-- TopBar — navigation arrows (contentDescription) -->
+    <string name="calendar_prev_month">Предыдущий месяц</string>
+    <string name="calendar_next_month">Следующий месяц</string>
+
+    <!-- MonthPickerDialog -->
+    <string name="calendar_pick_month">Выберите месяц</string>
+    <string name="calendar_dialog_close">Закрыть</string>
+
+    <!-- YearPickerDialog -->
+    <string name="calendar_pick_year">Выберите год</string>
+
+    <!-- Months -->
+    <string-array name="calendar_months">
+        <item>Январь</item>
+        <item>Февраль</item>
+        <item>Март</item>
+        <item>Апрель</item>
+        <item>Май</item>
+        <item>Июнь</item>
+        <item>Июль</item>
+        <item>Август</item>
+        <item>Сентябрь</item>
+        <item>Октябрь</item>
+        <item>Ноябрь</item>
+        <item>Декабрь</item>
+    </string-array>
+
+    <!-- Week days (short) -->
+    <string-array name="calendar_week_days">
+        <item>Пн</item>
+        <item>Вт</item>
+        <item>Ср</item>
+        <item>Чт</item>
+        <item>Пт</item>
+        <item>Сб</item>
+        <item>Вс</item>
+    </string-array>
+
+    <!-- ═══ DailyDetails ═══ -->
+
+    <!-- Section labels -->
+    <string name="calendar_section_contracts">Договоры</string>
+    <string name="calendar_section_payments">Платежи | %d чел.</string>
+    <string name="calendar_section_ended_contracts">Завершённые договоры | %d шт.</string>
+
+    <!-- Stat card labels -->
+    <string name="calendar_stat_paid">Оплачено</string>
+    <string name="calendar_stat_partial">Частично</string>
+    <string name="calendar_stat_overdue">Должник</string>
+    <string name="calendar_stat_pending">Ожидание</string>
+
+    <!-- Empty day state -->
+    <string name="calendar_no_data_for_day">Нет данных за этот день</string>
+
+    <!-- EmptySelectionHint -->
+    <string name="calendar_select_day_hint">Выберите день</string>
+
+    <!-- ═══ TenantPaymentRow ═══ -->
+
+    <!-- Status badge labels -->
+    <string name="calendar_status_paid">Оплачено</string>
+    <string name="calendar_status_partial">Оплачено частично</string>
+    <string name="calendar_status_overdue">Должник</string>
+    <string name="calendar_status_pending">Ожидается</string>
+    <string name="calendar_status_cancelled">Отменено</string>
+
+    <!-- Room + overdue text -->
+    <string name="calendar_room_label">%s-комната</string>
+    <string name="calendar_days_overdue"> | просрочено на %d дн.</string>
+
+    <!-- Amount format -->
+    <string name="calendar_amount_format">%s сум</string>
+    <string name="calendar_amount_zero">0 сум</string>
+
+    <!-- ═══ ErrorState ═══ -->
+
+    <string name="calendar_error_default">Ошибка</string>
+    <string name="calendar_retry">Повторить</string>
+
+    <!-- ═══ ViewModel — event titles/descriptions ═══ -->
+
+    <string name="calendar_event_contract_started">%s — договор заключён</string>
+    <string name="calendar_event_contract_ended">%s — договор завершён</string>
+    <string name="calendar_event_room_label">%s-комната | %s</string>
+    <string name="calendar_event_room_only">%s-комната</string>
+
+    <!-- ViewModel — fallback names -->
+    <string name="calendar_unknown_tenant">Неизвестный жилец</string>
+    <string name="calendar_room_fallback">—</string>
+
+    <!-- ViewModel — error -->
+    <string name="calendar_error_occurred">Произошла ошибка</string>
+
+
+
+    <!-- TopAppBar -->
+    <string name="add_screen_title">Добавить данные</string>
+
+    <!-- Section hint -->
+    <string name="add_screen_hint">Что хотите добавить?</string>
+
+    <!-- Options -->
+    <string name="add_option_room_title">Добавить комнату</string>
+    <string name="add_option_room_desc">Ввести параметры новой комнаты</string>
+
+    <string name="add_option_tenant_title">Добавить жильца</string>
+    <string name="add_option_tenant_desc">Ввести данные нового жильца</string>
+
+    <string name="add_option_payment_title">Добавить платёж</string>
+    <string name="add_option_payment_desc">Принять оплату от жильца</string>
+
+
+
+
+
+    <!-- ═══ AddRoomScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="add_room_title">Новая комната</string>
+
+    <!-- Section titles -->
+    <string name="add_room_section_room">Комната</string>
+    <string name="add_room_section_tariff">Тариф</string>
+
+    <!-- Save button -->
+    <string name="add_room_save">Сохранить</string>
+
+    <!-- ── Комната ── -->
+
+    <!-- Room number field -->
+    <string name="add_room_number_label">Номер комнаты</string>
+    <string name="add_room_number_placeholder">12</string>
+    <string name="add_room_number_error_zero">Не может быть 0</string>
+
+    <!-- Floor segmented control -->
+    <string name="add_room_floor_label">Этаж</string>
+    <string-array name="add_room_floor_options">
+        <item>1-й этаж</item>
+        <item>2-й этаж</item>
+    </string-array>
+
+    <!-- Category segmented control -->
+    <string name="add_room_category_label">Категория</string>
+    <string-array name="add_room_category_options">
+        <item>Эконом</item>
+        <item>Стандарт</item>
+        <item>Люкс</item>
+    </string-array>
+
+    <!-- ── Тариф ── -->
+
+    <!-- Parted toggle -->
+    <string name="add_room_parted_title">Разделённая комната</string>
+    <string name="add_room_parted_subtitle">Два разных тарифа — кровать / место</string>
+
+    <!-- Tariff divider labels -->
+    <string name="add_room_tariff_1">Тариф 1</string>
+    <string name="add_room_tariff_2">Тариф 2</string>
+
+    <!-- Price field -->
+    <string name="add_room_price_label">Ежемесячная цена</string>
+    <string name="add_room_price_placeholder">0</string>
+    <string name="add_room_price_suffix">сум</string>
+    <string name="add_room_price_error">Должно быть больше 0</string>
+
+    <!-- Capacity field -->
+    <string name="add_room_capacity_label">Вместимость</string>
+    <string name="add_room_capacity_placeholder">0</string>
+    <string name="add_room_capacity_suffix">чел.</string>
+    <string name="add_room_capacity_error_zero">Не может быть 0</string>
+    <string name="add_room_capacity_error_max">Не более 100</string>
+
+
+
+
+    <!-- ═══ AddTenantScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="add_tenant_title">Новый жилец</string>
+
+    <!-- Scan button -->
+    <string name="add_tenant_scan_passport">Сканировать паспорт</string>
+
+    <!-- Section titles -->
+    <string name="add_tenant_section_info">Данные</string>
+    <string name="add_tenant_section_placement">Размещение</string>
+
+    <!-- Save button -->
+    <string name="add_tenant_save">Разместить</string>
+
+    <!-- Camera permission denied -->
+    <string name="add_tenant_camera_denied">Доступ к камере запрещён!</string>
+
+    <!-- ── Данные ── -->
+
+    <!-- Name field -->
+    <string name="add_tenant_name_label">Имя и фамилия</string>
+    <string name="add_tenant_name_placeholder">Введите полное имя</string>
+
+    <!-- Birth date field -->
+    <string name="add_tenant_birth_date_label">Дата рождения</string>
+    <string name="add_tenant_birth_date_placeholder">Выберите дату рождения</string>
+
+    <!-- Document field -->
+    <string name="add_tenant_document_label">Паспорт / Документ</string>
+    <string name="add_tenant_document_placeholder">AA 1234567</string>
+
+    <!-- Phone field -->
+    <string name="add_tenant_phone_label">Номер телефона</string>
+    <string name="add_tenant_phone_placeholder">+998 90 123 45 67</string>
+
+    <!-- ── Размещение ── -->
+
+    <!-- Check-in date field -->
+    <string name="add_tenant_checkin_label">Дата заселения</string>
+
+    <!-- ── RoomSelectorField ── -->
+
+    <string name="add_tenant_room_field_label">Комната и тариф</string>
+    <string name="add_tenant_room_not_selected">Выберите комнату</string>
+    <string name="add_tenant_room_no_tariff">Комната %d выбрана, тариф не выбран</string>
+    <string name="add_tenant_room_selected">Комната %1$s  |  %2$s сум/мес</string>
+    <string name="add_tenant_tariff_parted">Раздельный тариф</string>
+    <string name="add_tenant_tariff_main">Основной тариф</string>
+    <string name="add_tenant_tariff_subtitle">%1$s • %2$d мест</string>
+
+    <!-- ── RoomSelectionBottomSheet — step 1 ── -->
+
+    <string name="add_tenant_sheet_room_title">Выберите комнату</string>
+    <string name="add_tenant_sheet_room_subtitle">Выберите комнату с доступными местами</string>
+
+    <!-- ── RoomSelectionBottomSheet — step 2 ── -->
+
+    <string name="add_tenant_sheet_tariff_title">Выберите тариф для комнаты %s</string>
+    <string name="add_tenant_sheet_tariff_subtitle">По какому тарифу разместить?</string>
+    <string name="add_tenant_sheet_back">Назад</string>
+
+    <!-- ── TariffSelectionCard ── -->
+
+    <string name="add_tenant_tariff_parted_label">Тариф %d (раздельный)</string>
+    <string name="add_tenant_tariff_price">%s сум / мес</string>
+    <string name="add_tenant_tariff_full">Занято</string>
+    <string name="add_tenant_tariff_available">%d свободных мест</string>
+
+    <!-- ── RoomGridCard ── -->
+
+    <string name="add_tenant_room_card_title">Комната %s</string>
+    <string name="add_tenant_room_price">%s сум</string>
+    <string name="add_tenant_room_tariff_count">%d тарифа</string>
+    <string name="add_tenant_room_full">Занято</string>
+    <string name="add_tenant_room_occupancy">%1$d/%2$d мест</string>
+
+    <!-- ── EmptyRoomsPlaceholder ── -->
+
+    <string name="add_tenant_no_rooms">Комнат пока нет</string>
+
+    <!-- ── TenantPhotoField ── -->
+
+    <string name="add_tenant_photo_label">Фото жильца</string>
+    <string name="add_tenant_photo_hint_empty">Берётся при сканировании или выберите вручную</string>
+    <string name="add_tenant_photo_hint_set">Получено со сканера или выбрано вручную</string>
+    <string name="add_tenant_photo_gallery">Выбрать из галереи</string>
+    <string name="add_tenant_photo_delete">Удалить</string>
+    <string name="add_tenant_photo_content_desc">Фото жильца</string>
+
+    <!-- money() helper suffix -->
+    <string name="add_tenant_money_suffix">сум</string>
+
+
+
+
+    <!-- ═══ AddPaymentScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="add_payment_title">Подтвердить платёж</string>
+
+    <!-- Section titles -->
+    <string name="add_payment_section_tenant">Жилец</string>
+    <string name="add_payment_section_period">Период оплаты</string>
+    <string name="add_payment_section_details">Детали платежа</string>
+
+    <!-- Save button -->
+    <string name="add_payment_confirm">Подтвердить платёж</string>
+
+    <!-- ── PeriodPickerField ── -->
+
+    <string name="add_payment_period_month_label">За какой месяц</string>
+    <string name="add_payment_period_date_label">Дата</string>
+
+    <!-- ── TenantSelectorField ── -->
+
+    <string name="add_payment_tenant_label">Жилец</string>
+    <string name="add_payment_tenant_not_selected">Выберите жильца</string>
+    <string name="add_payment_tenant_selected">%1$s | Комната %2$s</string>
+
+    <!-- ── DebtSummaryCard ── -->
+
+    <string name="add_payment_debt_contract_price">Сумма по договору</string>
+    <string name="add_payment_debt_paid">Полностью оплачено</string>
+    <string name="add_payment_debt_remaining">Остаток долга</string>
+
+    <!-- ── Payment details fields ── -->
+
+    <string name="add_payment_amount_label">Сумма</string>
+    <string name="add_payment_amount_placeholder">0</string>
+    <string name="add_payment_amount_suffix">сум</string>
+
+    <string name="add_payment_note_label">Примечание</string>
+    <string name="add_payment_note_placeholder">Необязательно</string>
+
+    <!-- ── AppDatePickerDialog ── -->
+
+    <string name="add_payment_date_confirm">Подтвердить</string>
+    <string name="add_payment_date_cancel">Отмена</string>
+
+    <!-- ── MonthYearPickerDialog ── -->
+
+    <string name="add_payment_period_dialog_title">Период оплаты</string>
+    <string name="add_payment_period_dialog_subtitle">За какой месяц принимается оплата?</string>
+    <string name="add_payment_period_month">Месяц</string>
+    <string name="add_payment_period_year">Год</string>
+    <string name="add_payment_period_cancel">Отмена</string>
+    <string name="add_payment_period_confirm">Подтвердить</string>
+
+    <!-- ── TenantSelectionBottomSheet ── -->
+
+    <string name="add_payment_sheet_title">Выберите жильца</string>
+    <string name="add_payment_sheet_subtitle">Список жильцов с активными договорами</string>
+    <string name="add_payment_sheet_empty">Активные жильцы не найдены</string>
+
+    <!-- ── ContractGridCard ── -->
+
+    <string name="add_payment_room_label">Комната %s</string>
+
+    <!-- ── monthName() helper — months list ── -->
+    <string-array name="add_payment_months">
+        <item>Январь</item>
+        <item>Февраль</item>
+        <item>Март</item>
+        <item>Апрель</item>
+        <item>Май</item>
+        <item>Июнь</item>
+        <item>Июль</item>
+        <item>Август</item>
+        <item>Сентябрь</item>
+        <item>Октябрь</item>
+        <item>Ноябрь</item>
+        <item>Декабрь</item>
+    </string-array>
+
+
+
+
+    <!-- ═══ TenantListScreen ═══ -->
+
+    <!-- TopAppBar -->
+    <string name="tenant_list_title">Жильцы</string>
+    <string name="tenant_list_subtitle">%1$d активных | %2$d архив</string>
+
+    <!-- SearchBar -->
+    <string name="tenant_list_search_placeholder">Имя или телефон...</string>
+    <string name="tenant_list_search_clear">Очистить</string>
+
+    <!-- Month names -->
+    <string-array name="tenant_list_months">
+        <item>Январь</item>
+        <item>Февраль</item>
+        <item>Март</item>
+        <item>Апрель</item>
+        <item>Май</item>
+        <item>Июнь</item>
+        <item>Июль</item>
+        <item>Август</item>
+        <item>Сентябрь</item>
+        <item>Октябрь</item>
+        <item>Ноябрь</item>
+        <item>Декабрь</item>
+    </string-array>
+
+    <!-- ── GroupHeader labels ── -->
+
+    <string name="tenant_group_paid_full">Полностью оплатили</string>
+    <string name="tenant_group_paid_partial">Оплатили частично</string>
+    <string name="tenant_group_not_paid">Не оплатили</string>
+    <string name="tenant_group_archived">Архив</string>
+
+    <!-- ── TenantCard — contract status badges ── -->
+
+    <string name="tenant_status_active">Активен</string>
+    <string name="tenant_status_finished">Завершён</string>
+
+    <!-- ── TenantCard — payment status badges ── -->
+
+    <string name="tenant_payment_full">Полностью</string>
+    <string name="tenant_payment_partial">Частично</string>
+    <string name="tenant_payment_pending">Не оплачено</string>
+
+    <!-- ── EmptyState ── -->
+
+    <string name="tenant_empty_search">"%s" не найдено</string>
+    <string name="tenant_empty_no_data">Нет данных за этот месяц</string>
+    <string name="tenant_empty_search_hint">Проверьте имя или номер телефона</string>
+
+
+
+    <!-- ══════════════════════════════════════════════
+             TenantDetailsScreen — TopAppBar
+        ════════════════════════════════════════════════ -->
+    <string name="tenant_title">Арендатор</string>
+    <string name="action_edit">Редактировать</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_terminate">Завершить</string>
+
+    <!-- ══════════════════════════════════════════════
+         TerminateContractDialog
+    ════════════════════════════════════════════════ -->
+    <string name="terminate_dialog_title">Завершение договора</string>
+    <!-- %1$s = roomLabel ("Комната 5" и т.п.) -->
+    <string name="terminate_dialog_message">Арендатор покинет %1$s, и договор будет отмечен как завершённый. Это действие нельзя отменить.</string>
+    <string name="terminate_confirm">Да, завершить</string>
+    <string name="action_cancel">Отмена</string>
+
+    <!-- ══════════════════════════════════════════════
+         DeleteTenantDialog
+    ════════════════════════════════════════════════ -->
+    <string name="delete_tenant_title">Удаление арендатора</string>
+    <string name="delete_tenant_message">Вы уверены, что хотите удалить этого арендатора? Это действие нельзя отменить.</string>
+    <string name="delete_tenant_confirm">Удалить</string>
+    <string name="delete_tenant_success">Арендатор успешно удалён</string>
+
+    <!-- ══════════════════════════════════════════════
+         TenantProfileCard — action buttons
+    ════════════════════════════════════════════════ -->
+    <string name="action_call">Позвонить</string>
+    <string name="action_telegram">Telegram</string>
+    <string name="action_document">Документ</string>
+
+
+    <!-- ══════════════════════════════════════════════
+         DocumentInfoDialog
+    ════════════════════════════════════════════════ -->
+    <string name="document_dialog_title">Данные документа</string>
+    <string name="document_field_name">Имя и фамилия</string>
+    <string name="document_field_birth_date">Дата рождения</string>
+    <string name="document_field_serial">Серия и номер</string>
+    <string name="document_not_entered">Не указано</string>
+    <string name="action_close">Закрыть</string>
+
+    <!-- ══════════════════════════════════════════════
+         TenantAvatar — content description
+    ════════════════════════════════════════════════ -->
+    <string name="tenant_photo_cd">Фото арендатора</string>
+    <string name="photo_close_cd">Закрыть</string>
+
+    <!-- ══════════════════════════════════════════════
+         ContractCard
+    ════════════════════════════════════════════════ -->
+    <string name="contract_card_title">Договор</string>
+    <string name="contract_room_label">Комната</string>
+    <string name="contract_amount_label">Сумма</string>
+    <!-- %1$s = номер комнаты -->
+    <string name="contract_room_value">Комната %1$s</string>
+    <string name="contract_room_closed">Комната закрыта</string>
+    <string name="contract_previous_title">Предыдущие договоры (%1$d)</string>
+    <string name="contract_room_fallback">из комнаты</string>
+    <string name="contract_room_from">из комнаты %1$s</string>
+
+
+
+    <!-- ContractStatusPill -->
+    <string name="contract_status_active">Активный</string>
+    <string name="contract_status_finished">Завершён</string>
+
+
+
+    <!-- ══════════════════════════════════════════════
+         PaymentsHistoryCard
+    ════════════════════════════════════════════════ -->
+    <string name="payments_card_title">История платежей</string>
+    <string name="payments_archive_label">Архив</string>
+    <string name="payments_empty">История платежей пуста</string>
+
+
+    <!-- ══════════════════════════════════════════════
+         EmptyContractsState
+    ════════════════════════════════════════════════ -->
+    <string name="contracts_empty">Договоры не найдены</string>
+
+    <!-- ══════════════════════════════════════════════
+         Sana formati — formatContractPeriod
+         %1$s = начало, %2$s = конец
+    ════════════════════════════════════════════════ -->
+    <string name="contract_period">%1$s — %2$s</string>
+    <string name="contract_period_open_end">по сегодня</string>
+
+    <!-- ══════════════════════════════════════════════
+         Pul formati — formatSom
+         %1$s = число
+    ════════════════════════════════════════════════ -->
+    <string name="amount_som">%1$s сум</string>
+
+    <!-- ══════════════════════════════════════════════
+         Oy nomlari (PaymentGroupRow)
+    ════════════════════════════════════════════════ -->
+    <string-array name="month_names">
+        <item>Январь</item>
+        <item>Февраль</item>
+        <item>Март</item>
+        <item>Апрель</item>
+        <item>Май</item>
+        <item>Июнь</item>
+        <item>Июль</item>
+        <item>Август</item>
+        <item>Сентябрь</item>
+        <item>Октябрь</item>
+        <item>Ноябрь</item>
+        <item>Декабрь</item>
+    </string-array>
+
+
+
+
+    <!-- ══════════════════════════════════════════════
+         UpdateTenantSheet — values-ru/strings.xml (RU)
+    ════════════════════════════════════════════════ -->
+
+    <string name="update_tenant_title">Редактировать арендатора</string>
+
+    <string name="update_tenant_field_name">Полное имя</string>
+    <string name="update_tenant_field_phone">Номер телефона</string>
+    <string name="update_tenant_field_passport">Данные паспорта</string>
+
+    <string name="update_tenant_error_name">Введите полное имя</string>
+    <string name="update_tenant_error_phone">Введите минимум 9 цифр</string>
+
+    <!-- %1$s = "21.06.2026" kabi sana -->
+    <string name="update_tenant_birth_date">Дата рождения: %1$s</string>
+    <string name="update_tenant_birth_date_unknown">Неизвестно</string>
+
+    <string name="update_tenant_date_pick">Выбрать</string>
+    <string name="update_tenant_save">Сохранить</string>
+
+
+    <string name="add_tenant_telegram_label">Telegram имя пользователя</string>
+    <string name="add_tenant_telegram_placeholder">username</string>
+    <string name="telegram_username_missing">Имя пользователя Telegram не указано</string>
+    <string name="update_tenant_field_telegram">Имя пользователя Telegram</string>
+
+
+
+
+
+    <!-- Dialog titles & buttons -->
+    <string name="id_card_scanner_title">Сканирование ID карты</string>
+    <string name="id_card_scanner_description">Покажите переднюю часть ID карты в камеру</string>
+    <string name="id_card_scanner_close">Закрыть</string>
+    <string name="id_card_scanner_retry">Повторить</string>
+
+    <!-- Scan hints -->
+    <string name="scan_hint_align_card">Поместите переднюю часть ID карты в рамку</string>
+    <string name="scan_hint_hold_still">Отлично! Держите неподвижно...</string>
+    <string name="scan_hint_too_far">Ближе — текст должен быть виден чётче</string>
+    <string name="scan_hint_too_dark">Нужно больше света — перейдите в более светлое место</string>
+    <string name="scan_hint_processing">Данные обрабатываются, подождите...</string>
+    <string name="scan_hint_success">✓ Данные успешно прочитаны!</string>
+    <string name="scan_progress_confidence">Уровень доверия: %d%%</string>
+
+    <!-- Results -->
+    <string name="scanner_result_confirm">Данные подтверждены</string>
+    <string name="scanner_result_use_data">Использовать эти данные</string>
+    <string name="scanner_result_rescan">Повторить сканирование</string>
+
+    <!-- Errors -->
+    <string name="scanner_error_no_camera">Камера недоступна</string>
+    <string name="scanner_error_permission">Разрешение на камеру не предоставлено</string>
+    <string name="scanner_error_face_not_found">Лицо не найдено. Повторите попытку.</string>
+    <string name="scanner_error_low_quality">Качество очень низкое. Повторите попытку.</string>
+
+
+
+    <!-- Tariff Field Errors -->
+    <string name="tariff_price_error_zero">Должно быть больше 0</string>
+    <string name="tariff_capacity_error_zero">Не может быть 0</string>
+    <string name="tariff_capacity_error_max">Не должно превышать 100</string>
+
+    <string name="tariff_section_label">Тариф %1$d</string>
+
+
+    <string name="payment_error_already_paid">Оплата за этот месяц уже закрыта!</string>
+    <string name="payment_error_amount_exceeds">Введённая сумма превышает долг!</string>
+    <string name="payment_success">Оплата успешно сохранена</string>
+    <string name="payment_error_generic">Ошибка: %1$s</string>
+
+
+    <string name="payments_stat_count">Платежи</string>
+    <string name="payments_stat_total">Итого</string>
+    <string name="payments_stat_years">Годы</string>
+
+
+    <string name="year_group_info">%1$d мес. | %2$d платежей</string>
+
+    <string name="payment_count_text">Платежей: %d</string>
+
+
+</resources>
