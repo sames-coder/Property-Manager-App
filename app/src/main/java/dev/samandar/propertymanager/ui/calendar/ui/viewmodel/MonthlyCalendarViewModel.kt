@@ -53,6 +53,12 @@ import dev.samandar.propertymanager.R
  *    - Barcha o'sha kunni "to'lov kuni" bo'lgan odamlar ro'yxati
  *    - Har birining ismi, xonasi, kelgan sanasi, shu oydagi to'lov holati (to'liq/qisman/qarzdor/kutilmoqda)
  *      va qisman to'lov bo'lsa — to'langan va qoldiq summa
+ *
+ * MULTI-HOUSE:
+ * Repository metodlari endi `houseId` talab qiladi. ViewModel hozir tanlangan uyni
+ * o'zida ([currentHouseId]) saqlaydi va har bir flow shu houseId bilan kuzatiladi.
+ * Foydalanuvchi boshqa uyga o'tganda [setHouse] chaqirilishi kerak — bu joriy
+ * oy/kunni o'sha uy uchun qaytadan yuklaydi.
  */
 @HiltViewModel
 class MonthlyCalendarViewModel @Inject constructor(
@@ -67,23 +73,58 @@ class MonthlyCalendarViewModel @Inject constructor(
     private var monthlyJob: Job? = null
     private var dailyJob: Job? = null
 
+    // Hozir ekranda tanlangan xonadon. -1 = hali tanlanmagan / noma'lum.
+    private var currentHouseId: Int = NO_HOUSE_SELECTED
+
     // ═══════════════════════════════════════════════════════════
     // PUBLIC API
     // ═══════════════════════════════════════════════════════════
 
+    /**
+     * Uy almashganda chaqiriladi (masalan, top bar dagi house selector dan).
+     * Agar shu uy allaqachon tanlangan bo'lsa va majburlash so'ralmagan bo'lsa — qayta yuklamaydi.
+     */
+    fun setHouse(houseId: Int, forceReload: Boolean = false) {
+        if (houseId == currentHouseId && !forceReload) return
+        currentHouseId = houseId
+
+        val s = _uiState.value
+        val year = s.selectedYear.takeIf { it > 0 } ?: LocalDate.now().year
+        val month = s.selectedMonth.takeIf { it > 0 } ?: LocalDate.now().monthValue
+
+        // Eski uyga tegishli kunlik ma'lumotlarni darhol tozalaymiz — yangi uy
+        // yuklanmaguncha boshqa uyning odamlari ekranda "yopishib qolmasligi" uchun.
+        _uiState.value = s.copy(
+            dailyPayments = emptyList(),
+            dailyContracts = emptyList(),
+            dailyEvents = emptyList(),
+        )
+
+        loadMonthlyData(year, month)
+    }
+
     fun loadMonthlyData(year: Int, month: Int) {
+        if (currentHouseId == NO_HOUSE_SELECTED) {
+            handleError(IllegalStateException())
+            return
+        }
+
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)
         monthlyJob?.cancel()
-        monthlyJob = observeMonthlyData(year, month)
+        monthlyJob = observeMonthlyData(year, month, currentHouseId)
     }
 
     fun selectDate(date: LocalDate) {
         _uiState.value = _uiState.value.copy(selectedDate = date)
+
+        if (currentHouseId == NO_HOUSE_SELECTED) return
+
         dailyJob?.cancel()
         dailyJob = observeDailyDetails(
             year = _uiState.value.selectedYear,
             month = _uiState.value.selectedMonth,
             dayOfMonth = date.dayOfMonth,
+            houseId = currentHouseId,
         )
     }
 
@@ -109,10 +150,10 @@ class MonthlyCalendarViewModel @Inject constructor(
     // Kontraktlar + shu oyning to'lovlarini birgalikda kuzatamiz
     // ═══════════════════════════════════════════════════════════
 
-    private fun observeMonthlyData(year: Int, month: Int): Job {
+    private fun observeMonthlyData(year: Int, month: Int, houseId: Int): Job {
         return combine(
-            contractRepository.getAllContracts(),
-            paymentRepository.getPaymentsByMonth(year, month),
+            contractRepository.getAllContracts(houseId),
+            paymentRepository.getPaymentsByMonth(year, month, houseId),
         ) { contracts, monthPayments ->
 
             // Faqat bu oyda aktiv kontraktlar (checkIn <= oy oxiri, end == null yoki end >= oy boshi)
@@ -153,7 +194,7 @@ class MonthlyCalendarViewModel @Inject constructor(
     // + shu OYDA to'lov holati (to'liq/qisman/qarzdor/kutilmoqda)
     // ═══════════════════════════════════════════════════════════
 
-    private fun observeDailyDetails(year: Int, month: Int, dayOfMonth: Int): Job {
+    private fun observeDailyDetails(year: Int, month: Int, dayOfMonth: Int, houseId: Int): Job {
         // 1. Sanani tekshiramiz
         val date = runCatching { LocalDate.of(year, month, dayOfMonth) }.getOrNull()
 
@@ -162,8 +203,8 @@ class MonthlyCalendarViewModel @Inject constructor(
 
         // 3. Flow ni aniq tur bilan (birlashgan natija turi) yozamiz
         return combine(
-            contractRepository.getAllContracts(),
-            paymentRepository.getPaymentsByMonth(year, month)
+            contractRepository.getAllContracts(houseId),
+            paymentRepository.getPaymentsByMonth(year, month, houseId),
         ) { contracts, monthPayments ->
             val activeContracts = contracts.activeInMonth(year, month)
             buildAndEmitDailyUi(
@@ -342,13 +383,13 @@ class MonthlyCalendarViewModel @Inject constructor(
             DailyPaymentUi(
                 id = lastPayment?.id?.toString() ?: "no_payment_${contract.id}",
                 contractId = contract.id.toString(),
-                tenantName = cwd.tenantName.ifBlank {context.getString(R.string.calendar_unknown_tenant) },
+                tenantName = cwd.tenantName.ifBlank { context.getString(R.string.calendar_unknown_tenant) },
                 amount = dueAmount,
                 paidAmount = paidAmount,
                 status = status,
                 paymentDate = date,
                 daysOverdue = daysOverdue,
-                propertyUnit = cwd.roomNumber.ifBlank {context.getString(R.string.calendar_room_fallback) },
+                propertyUnit = cwd.roomNumber.ifBlank { context.getString(R.string.calendar_room_fallback) },
                 tenantId = cwd.contract.tenantId,
                 tenantPhotoPath = cwd.photoPath
             )
@@ -391,7 +432,7 @@ class MonthlyCalendarViewModel @Inject constructor(
                     id = "${contract.id}_start",
                     eventType = DailyEventType.CONTRACT_STARTED,
                     title = context.getString(R.string.calendar_event_contract_started, cwd.tenantName),
-                    description =context.getString(R.string.calendar_event_room_label, cwd.roomNumber, start.toString()),
+                    description = context.getString(R.string.calendar_event_room_label, cwd.roomNumber, start.toString()),
                     timestamp = contract.checkInDate,
                 ))
             }
@@ -441,12 +482,14 @@ class MonthlyCalendarViewModel @Inject constructor(
         )
     }
 
-
-
     private fun formatAmount(amount: Double): String {
         if (amount <= 0) return context.getString(R.string.calendar_amount_zero)
         val symbols = DecimalFormatSymbols(Locale.US).apply { groupingSeparator = ' ' }
         val formatted = DecimalFormat("#,###", symbols).format(amount.toLong())
         return context.getString(R.string.calendar_amount_format, formatted)
+    }
+
+    companion object {
+        private const val NO_HOUSE_SELECTED = -1
     }
 }

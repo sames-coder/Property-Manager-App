@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Groups
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -87,6 +89,7 @@ import dev.samandar.propertymanager.viewmodel.tenant.TenantListUiState
 import dev.samandar.propertymanager.viewmodel.tenant.TenantListViewModel
 import kotlinx.coroutines.delay
 import dev.samandar.propertymanager.R
+import dev.samandar.propertymanager.ui.screens.dashboard.screen.TopBarIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +97,7 @@ fun TenantListScreen(
     viewModel: TenantListViewModel = hiltViewModel(),
     detailviewmodel: TenantDetailsViewModel = hiltViewModel(),
     onTenantClick: (Int) -> Unit,
+    onArchiveClick: () -> Unit = {},
     navController: NavController
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -145,6 +149,8 @@ fun TenantListScreen(
                         }
                     },
                     actions = {
+                        ArchiveButton(onClick = onArchiveClick)
+                        Spacer(Modifier.width(8.dp))
                         val months = stringArrayResource(R.array.tenant_list_months)
                         "${months[uiState.filterMonth - 1]} ${uiState.filterYear}"
                         FilterChipButton(
@@ -211,7 +217,7 @@ fun TenantListScreen(
 // ════════════════════════════════════════════════════════════════
 
 @Composable
-private fun TenantSearchBar(
+fun TenantSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -289,6 +295,30 @@ private fun TenantSearchBar(
 // FILTER CHIP
 // ════════════════════════════════════════════════════════════════
 
+
+
+@Composable
+private fun ArchiveButton(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                stringResource(R.string.tenant_group_archived),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
 @Composable
 private fun FilterChipButton(label: String, onClick: () -> Unit) {
     Surface(
@@ -343,7 +373,7 @@ private fun TenantList(
             item { GroupHeader(stringResource(R.string.tenant_group_not_paid), uiState.activePending.size, Color(0xFFFF3B30)) }
             tenantItems(uiState.activePending, onTenantClick)
         }
-        if (uiState.archived.isNotEmpty()) {
+        /*if (uiState.archived.isNotEmpty()) {
             item { Spacer(Modifier.height(2.dp)) }
             item {
                 GroupHeader(
@@ -352,12 +382,12 @@ private fun TenantList(
                 )
             }
             tenantItems(uiState.archived, onTenantClick, dimmed = true)
-        }
+        }*/
         item { Spacer(Modifier.height(96.dp)) }
     }
 }
 
-private fun LazyListScope.tenantItems(
+fun LazyListScope.tenantItems(
     items: List<TenantListItem>,
     onClick: (Int) -> Unit,
     dimmed: Boolean = false,
@@ -379,7 +409,7 @@ private fun LazyListScope.tenantItems(
 // ════════════════════════════════════════════════════════════════
 
 @Composable
-private fun GroupHeader(label: String, count: Int, color: Color) {
+fun GroupHeader(label: String, count: Int, color: Color) {
     Row(
         modifier = Modifier.padding(top = 10.dp, bottom = 4.dp, start = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -418,7 +448,7 @@ private fun GroupHeader(label: String, count: Int, color: Color) {
 // ════════════════════════════════════════════════════════════════
 
 @Composable
-private fun TenantCard(
+fun TenantCard(
     item: TenantListItem,
     entranceIndex: Int,
     dimmed: Boolean,
@@ -543,14 +573,8 @@ private fun TenantCard(
 
                 // To'lov summasi — faqat ACTIVE bo'lsa
                 if (item.contractStatus == ContractStatus.ACTIVE && item.agreedPrice > 0) {
-                    Spacer(Modifier.height(0.dp))
-                    Text(
-                        "${formatSomShort(item.paidAmount)} / ${formatSomShort(item.agreedPrice)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = payColor,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 11.sp
-                    )
+                    Spacer(Modifier.height(1.dp))
+                    TenantPaymentProgressLine(item = item, payColor = payColor)
                 }
             }
 
@@ -586,6 +610,42 @@ private fun TenantCard(
             }
         }
     }
+
+}
+
+@Composable
+private fun TenantPaymentProgressLine(item: TenantListItem, payColor: Color) {
+    // Jarima bo'lsa: "to'langan / narx + jarima" (masalan "500K / 500K + 120K")
+    // Jarima bo'lmasa: oddiy "to'langan / narx" — ortiqcha "+ 0" chalg'itmasin.
+    val denominatorText = if (item.hasFine) {
+        "${formatSomShort(item.agreedPrice)} + ${formatSomShort(item.totalFineAmount)}"
+    } else {
+        formatSomShort(item.agreedPrice)
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = "${formatSomShort(item.paidAmount)} / $denominatorText",
+            style = MaterialTheme.typography.labelSmall,
+            color = payColor,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        if (item.hasUnpaidFine) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = stringResource(R.string.tenant_fine_indicator_description),
+                modifier = Modifier.size(10.dp),
+                tint = Color(0xFFFF3B30)
+            )
+        }
+    }
 }
 
 @Composable
@@ -610,7 +670,7 @@ private fun MiniStatusBadge(label: String, color: Color) {
 // ════════════════════════════════════════════════════════════════
 
 @Composable
-private fun EmptyState(query: String, modifier: Modifier = Modifier) {
+fun EmptyState(query: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

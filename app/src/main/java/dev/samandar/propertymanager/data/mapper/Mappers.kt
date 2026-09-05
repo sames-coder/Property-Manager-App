@@ -1,83 +1,54 @@
 package dev.samandar.propertymanager.data.mapper
 
 import dev.samandar.propertymanager.data.local.entity.*
-import dev.samandar.propertymanager.data.local.model.PaymentWithDetails
-import dev.samandar.propertymanager.data.local.model.RoomWithTariffs
-import dev.samandar.propertymanager.data.local.model.TariffWithCount
+import dev.samandar.propertymanager.data.local.model.*
 import dev.samandar.propertymanager.domain.model.*
 import dev.samandar.propertymanager.ui.calendar.data.PaymentItem
-/*
 
-fun RoomEntity.toDomain() = RoomDomain(id, number, capacity, pricePerMonth)
-fun RoomDomain.toEntity() = RoomEntity(id, number, capacity, pricePerMonth)
-*/
+// --- House ---
+fun HouseEntity.toDomain() = House(id, name, address)
+fun House.toEntity() = HouseEntity(id, name, address)
 
-
-// 1. TariffWithCount (Bazadan JOIN bo'lib kelgan) -> TariffDomain
-fun TariffWithCount.toDomain() = TariffDomain(
-    id = id,
-    price = price,
-    totalCapacity = capacity,
-    occupiedCount = occupiedCount, // Bu yerda DAO hisoblagan son turibdi
-    isParted = isParted
-)
-
-// 2. RoomWithTariffs (DAO) -> RoomDomain
-// Bu yerda `tariffs` o'rniga biz DAO dan kelgan `TariffWithCount` ni qabul qilamiz
-fun RoomWithTariffs.toDomain(tariffsWithCount: List<TariffWithCount>): RoomDomain {
-    return RoomDomain(
-        id = this.room.id,
-        number = this.room.number,
-        floor = this.room.floor,
-        category = this.room.category,
-        tariffs = tariffsWithCount.map { it.toDomain() }
-    )
-}
-
-// 3. TariffDomain -> RoomTariffEntity
-// DIQQAT: Entityda occupiedCount yo'q!
-fun TariffDomain.toEntity(roomId: Int) = RoomTariffEntity(
-    id = id,
-    roomId = roomId,
-    price = price,
-    capacity = totalCapacity,
-    isParted = isParted
-)
-
-
-
-// 1. Tarifni mapping qilish
+// --- Room & Tariff ---
 fun RoomTariffEntity.toDomain() = TariffDomain(
     id = id,
+    roomId = roomId,
     price = price,
     totalCapacity = capacity,
     occupiedCount = occupiedCount,
     isParted = isParted
 )
 
+fun TariffDomain.toEntity(roomId: Int, houseId: Int) = RoomTariffEntity(
+    id = id,
+    roomId = roomId,
+    price = price,
+    capacity = totalCapacity,
+    occupiedCount = occupiedCount,
+    isParted = isParted
+)
 
-// 3. RoomWithTariffs (DAO dan kelgan bog'liq ma'lumot) -> RoomDomain
 fun RoomWithTariffs.toDomain() = RoomDomain(
     id = room.id,
+    houseId = room.houseId,
     number = room.number,
     floor = room.floor,
     category = room.category,
-    tariffs = tariffs.map { it.toDomain() } // Listni mapping qilish
+    tariffs = tariffs.map { it.toDomain() }
 )
 
-// 4. RoomDomain -> RoomEntity
-// Eslatma: RoomEntity o'zida tarifni saqlamaydi,
-// shuning uchun buni alohida "RoomWithTariffs" ko'rinishida saqlash kerak
 fun RoomDomain.toEntity() = RoomEntity(
     id = id,
+    houseId = houseId,
     number = number,
     floor = floor,
     category = category
 )
 
-
+// --- Tenant ---
 fun TenantEntity.toDomain() = TenantDomain(
     id = id,
+    houseId = houseId,
     fullName = fullName,
     phoneNumber = phoneNumber,
     documentInfo = documentInfo,
@@ -88,6 +59,7 @@ fun TenantEntity.toDomain() = TenantDomain(
 
 fun TenantDomain.toEntity() = TenantEntity(
     id = id,
+    houseId = houseId,
     fullName = fullName,
     phoneNumber = phoneNumber,
     documentInfo = documentInfo,
@@ -96,22 +68,42 @@ fun TenantDomain.toEntity() = TenantEntity(
     telegramUsername = telegramUsername
 )
 
+// --- Contract ---
 fun ContractEntity.toDomain() = ContractDomain(
     id = id,
+    houseId = houseId,
     roomId = roomId,
     tariffId = tariffId,
     tenantId = tenantId,
     checkInDate = checkInDate,
     endDate = endDate,
     status = ContractStatus.valueOf(status),
-    agreedPrice = agreedPrice
+    agreedPrice = agreedPrice,
+
+    isRegistered = isRegistered == 1, // TO'G'RI: 1 bo'lsa true
+    regStartDate = regStartDate,
+    regEndDate = regEndDate
 )
 
+fun ContractDomain.toEntity() = ContractEntity(
+    id = id,
+    houseId = houseId,
+    roomId = roomId,
+    tariffId = tariffId,
+    tenantId = tenantId,
+    checkInDate = checkInDate,
+    endDate = endDate,
+    status = status.name,
+    agreedPrice = agreedPrice,
+    isRegistered = if (isRegistered) 1 else 0, // true -> 1
+    regStartDate = regStartDate,
+    regEndDate = regEndDate
+)
 
-fun ContractDomain.toEntity() = ContractEntity(id, roomId,tariffId, tenantId, checkInDate, endDate, status.name, agreedPrice)
-// Entity -> Domain (Bazadan UI ga)
+// --- Payment ---
 fun PaymentEntity.toDomain() = PaymentDomain(
     id = id,
+    houseId = houseId,
     contractId = contractId,
     amount = amount,
     paymentDate = paymentDate,
@@ -119,12 +111,17 @@ fun PaymentEntity.toDomain() = PaymentDomain(
     note = note,
     isPaid = isPaid,
     year = year,
-    month = month
+    month = month,
+
+    fineAmount = fineAmount,
+    delayDays = delayDays,
+    totalToPay = totalToPay,
+
 )
 
-// Domain -> Entity (UI dan bazaga)
 fun PaymentDomain.toEntity() = PaymentEntity(
     id = id,
+    houseId = houseId,
     contractId = contractId,
     amount = amount,
     paymentDate = paymentDate,
@@ -132,26 +129,32 @@ fun PaymentDomain.toEntity() = PaymentEntity(
     note = note,
     isPaid = isPaid,
     year = year,
-    month = month
+    month = month,
+
+    fineAmount = fineAmount,
+    delayDays = delayDays,
+    totalToPay = totalToPay,
+
+)
+
+// --- UI Mapper (PaymentWithDetails -> PaymentItem) ---
+fun PaymentWithDetails.toPaymentItem() = PaymentItem(
+    paymentId = payment.id,
+    tenantName = tenantName,
+    roomNumber = roomNumber,
+    amount = payment.amount,
+    status = if (payment.isPaid) PaymentStatus.FULL else PaymentStatus.PENDING,
+    tenantPhoto = tenantPhoto
 )
 
 
-// Mapper funksiyasini yangilaymiz
-fun PaymentWithDetails.toPaymentItem(): PaymentItem {
-    return PaymentItem(
-        paymentId = this.payment.id,
-        tenantName = this.tenantName,
-        roomNumber = this.roomNumber,
-        amount = this.payment.amount,
-        status = if (this.payment.isPaid) PaymentStatus.FULL else PaymentStatus.PENDING,
-        tenantPhoto = this.tenantPhoto
-    )
-}
-
-
-
-
-
-
+fun TariffWithCount.toDomain() = TariffDomain(
+    id = id,
+    roomId = roomId, // Biz yangi qo'shgan roomId
+    price = price,
+    totalCapacity = capacity, // Bazadagi capacity ustuni Domain'da totalCapacity bo'ladi
+    occupiedCount = occupiedCount, // DAO hisoblab bergan son
+    isParted = isParted
+)
 
 

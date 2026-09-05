@@ -63,6 +63,7 @@ private val ColorEmpty   = Color(0xFFBDBDBD)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MonthlyCalendarScreen(
+    houseId: Int,
     year: Int  = LocalDate.now().year,
     month: Int = LocalDate.now().monthValue,
     viewModel: MonthlyCalendarViewModel = hiltViewModel(),
@@ -152,7 +153,8 @@ fun MonthlyCalendarScreen(
                                 payments = uiState.dailyPayments,
                                 events   = uiState.dailyEvents,
                                 modifier = Modifier.weight(1f),
-                                navController = navController
+                                navController = navController,
+                                houseId = houseId
                             )
                         }
                     }
@@ -564,6 +566,7 @@ private fun CalendarCell(
 
 @Composable
 private fun DailyDetails(
+    houseId: Int,
     date: LocalDate,
     payments: List<DailyPaymentUi>,
     events: List<DailyEventUi>,
@@ -650,7 +653,7 @@ private fun DailyDetails(
                         TenantPaymentRow(
                             payment = payment,
                             onClick = { tenantId ->
-                                navController.navigate(Screen.TenantDetails.createRoute(tenantId))
+                                navController.navigate(Screen.TenantDetails.createRoute(houseId, tenantId))  // ✅ houseId qo'shildi
                             },
                             photoPath = payment.tenantPhotoPath,
                             fullName = payment.tenantName

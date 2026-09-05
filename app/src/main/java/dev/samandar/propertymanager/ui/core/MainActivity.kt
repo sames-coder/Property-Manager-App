@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -210,8 +211,6 @@ class MainActivity : ComponentActivity() {
                         // 3. Asosiy app
                         else -> MainContent(
                             settingsViewModel = settingsViewModel,
-                            dashboardViewModel = dashboardViewModel,
-                            roomListViewModel = roomListViewModel,
                         )
                     }
                 }
@@ -302,9 +301,9 @@ private fun SplashScreen() {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic),
+                    painter = painterResource(R.drawable.firdavs_hotel_ic),
                     contentDescription = null,
-                    modifier = Modifier.size(90.dp),
+                    modifier = Modifier.size(94.dp),
                     tint = androidx.compose.ui.graphics.Color.Unspecified
                 )
             }
@@ -390,17 +389,22 @@ private fun LoadingDots(modifier: Modifier = Modifier) {
 @Composable
 private fun MainContent(
     settingsViewModel: SettingsViewModel,
-    dashboardViewModel: DashboardViewModel,   // ← qo'shildi
-    roomListViewModel: RoomListViewModel,     // ← qo'shildi
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
+    // ✅ Yagona haqiqat manbasi — joriy ekranning o'z argumentidan o'qiymiz
+    val currentHouseId = navBackStackEntry?.arguments?.getInt("houseId") ?: -1
+
+    LaunchedEffect(currentHouseId) {
+        Log.d("HouseDebug", "currentHouseId = $currentHouseId, route = $currentRoute")
+    }
+
     val bottomBarRoutes = setOf(
         Screen.Dashboard.route,
         Screen.Tenants.route,
-        Screen.Add.route,
+        "${Screen.Add.route}?houseId={houseId}",
     )
 
     Scaffold(
@@ -410,18 +414,23 @@ private fun MainContent(
                 PropertyBottomBar(
                     currentRoute = currentRoute ?: Screen.Dashboard.route,
                     onHomeClick = {
-                        navController.navigate(Screen.Dashboard.route) {
-                            popUpTo(Screen.Dashboard.route) { inclusive = false }
-                            launchSingleTop = true
+                        if (currentHouseId != -1) {
+                            navController.navigate(Screen.Dashboard.createRoute(currentHouseId)) {  // ✅ haqiqiy ID bilan
+                                popUpTo(Screen.House.route) { inclusive = false }
+                                launchSingleTop = true
+                            }
                         }
                     },
                     onTenantClick = {
-                        navController.navigate(Screen.Tenants.route) {
-                            launchSingleTop = true
+                        if (currentHouseId != -1) {
+                            navController.navigate(Screen.Tenants.createRoute(currentHouseId)) {
+                                launchSingleTop = true
+                            }
                         }
                     },
                     onAddClick = {
-                        navController.navigate(Screen.Add.route) {
+                        val idToPass = currentHouseId.takeIf { it != -1 }
+                        navController.navigate(Screen.Add.createRoute(idToPass)) {
                             launchSingleTop = true
                         }
                     },
@@ -434,8 +443,6 @@ private fun MainContent(
             modifier = Modifier.fillMaxSize(),
             paddingValues = innerPadding,
             settingsViewModel = settingsViewModel,
-            dashboardViewModel = dashboardViewModel,   // ← pass
-            roomListViewModel = roomListViewModel,     // ← pass
         )
     }
 }

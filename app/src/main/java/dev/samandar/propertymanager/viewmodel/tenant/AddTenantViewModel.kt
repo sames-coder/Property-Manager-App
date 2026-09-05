@@ -2,9 +2,12 @@ package dev.samandar.propertymanager.viewmodel.tenant
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.samandar.propertymanager.domain.model.ContractDomain
 import dev.samandar.propertymanager.domain.model.ContractStatus
 import dev.samandar.propertymanager.domain.model.TenantDomain
@@ -13,11 +16,16 @@ import dev.samandar.propertymanager.domain.model.totalOccupied
 import dev.samandar.propertymanager.domain.repository.ContractRepository
 import dev.samandar.propertymanager.domain.repository.RoomRepository
 import dev.samandar.propertymanager.domain.repository.TenantRepository
-import kotlinx.coroutines.flow.MutableSharedFlow
+import dev.samandar.propertymanager.ui.screens.addScreen.addTetant.copyutil.CopiedTenantData
+import dev.samandar.propertymanager.ui.screens.addScreen.addTetant.copyutil.TenantClipboardHolder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -27,16 +35,41 @@ class AddTenantViewModel @Inject constructor(
     private val tenantRepository: TenantRepository,
     private val contractRepository: ContractRepository,
     private val roomRepository: RoomRepository,
+    private val clipboardHolder: TenantClipboardHolder,
+    savedStateHandle: SavedStateHandle,
+    @ApplicationContext private val context: Context, // Kontekst shu yerda xavfsiz injekt qilinadi
 ) : ViewModel() {
 
-    private val _uiEvent = MutableSharedFlow<UiEvent>()
-    val uiEvent = _uiEvent.asSharedFlow()
+    // Navigatsiyadan kelgan joriy xonadon ID-si
+    private val houseId: Int = savedStateHandle.get<Int>("houseId") ?: 0
+
+    private val _uiEvent = Channel<UiEvent>()
+    val uiEvent = _uiEvent.receiveAsFlow()
 
     private val _isSaving = MutableStateFlow(false)
     val isSaving = _isSaving.asStateFlow()
 
+
+
+
+    val copiedTenant: StateFlow<CopiedTenantData?> = clipboardHolder.copiedTenant
+
+    /** Foydalanuvchi paste'dan foydalanib bo'lgach yoki bekor qilsa clipboard'ni tozalash. */
+    fun clearClipboard() = clipboardHolder.clear()
+
+    /** Nusxalangan tenant'ning fotosini yangi Bitmap sifatida o'qib beradi (fayl egaligi aralashmasin). */
+    suspend fun loadClipboardPhoto(photoPath: String?): Bitmap? = withContext(Dispatchers.IO) {
+        if (photoPath.isNullOrBlank()) return@withContext null
+        runCatching { BitmapFactory.decodeFile(photoPath) }.getOrNull()
+    }
+
+
+
+
+    /**
+     * Yangi ijarachini ro'yxatdan o'tkazish va shartnoma tuzish
+     */
     fun addTenant(
-        context: Context,
         name: String,
         phone: String,
         telegramUsername: String? = null,
@@ -46,80 +79,93 @@ class AddTenantViewModel @Inject constructor(
         tariffId: Int,
         checkInDate: Long,
         photoBitmap: Bitmap?,
+        context: Context
     ) {
-        viewModelScope.launch {
-            if (name.isBlank() || phone.isBlank() || roomId == null) {
-                _uiEvent.emit(UiEvent.ShowError("Barcha ma'lumotlarni to'liq kiriting"))
-                return@launch
+        // Validatsiya tekshiruvi (Keraksiz koroutina ochilishidan oldin tekshiramiz)
+        if (name.isBlank() || phone.isBlank() || roomId == null) {
+            viewModelScope.launch {
+                _uiEvent.send(UiEvent.ShowError("Barcha ma'lumotlarni to'liq kiriting"))
             }
+            return
+        }
 
+        viewModelScope.launch {
             _isSaving.value = true
 
-            try {
-                val room = roomRepository.getRoomById(roomId) ?: throw Exception("Xona topilmadi")
+            runCatching {
+                // 1. Xonani joriy houseId kontekstida bazadan olish
+                val room = roomRepository.getRoomById(roomId, houseId)
+                    ?: error("Xona topilmadi")
 
-                // 1. Sig'imni tekshirish (yangi extension orqali)
+                // 2. Sig'im yetarliligini tekshirish
                 if (room.totalOccupied >= room.totalCapacity) {
-                    throw Exception("Xona to'lgan, bo'sh joy qolmadi!")
+                    error("Xona to'lgan, bo'sh joy qolmadi!")
                 }
 
-                // 2. Tanlangan tarifni topamiz
+                // 3. Tanlangan tarifni aniqlash
                 val selectedTariff = room.tariffs.find { it.id == tariffId }
-                    ?: throw Exception("Tanlangan tarif topilmadi")
+                    ?: error("Tanlangan tarif topilmadi")
 
-                val photoPath = photoBitmap?.let { saveTenantPhoto(context, it) }
+                // Rasmni ichki xotiraga xavfsiz saqlash
+                val photoPath = photoBitmap?.let { saveTenantPhoto(it) }
 
+                // Yangi ijarachi modeli (houseId biriktirilgan)
                 val newTenant = TenantDomain(
                     fullName = name,
                     phoneNumber = phone,
                     documentInfo = passportSeries.uppercase(),
                     birthDate = birthDate,
                     photoPath = photoPath,
-                    telegramUsername = telegramUsername
+                    telegramUsername = telegramUsername,
+                    houseId = houseId
                 )
 
                 val tenantId = tenantRepository.addTenant(newTenant)
 
-                // 3. Kontrakt tuzish (Endi narx tarif bo'yicha)
+                // Yangi kontrakt modeli (houseId va tarif narxi bilan)
                 val contract = ContractDomain(
                     tenantId = tenantId.toInt(),
                     roomId = roomId,
-                    tariffId = tariffId, // <-- Kontraktga qaysi tarifga tegishli ekanligini yozib qo'yamiz
+                    tariffId = tariffId,
                     checkInDate = checkInDate,
                     endDate = null,
-                    agreedPrice = selectedTariff.price, // Tarifdagi aniq narx
-                    status = ContractStatus.ACTIVE
+                    agreedPrice = selectedTariff.price,
+                    status = ContractStatus.ACTIVE,
+                    houseId = houseId
                 )
                 contractRepository.addContract(contract)
 
-                _uiEvent.emit(UiEvent.Success("Ijarachi muvaffaqiyatli joylashtirildi!"))
-
-            } catch (e: Exception) {
-                _uiEvent.emit(UiEvent.ShowError(e.message ?: "Saqlashda xatolik yuz berdi"))
-            } finally {
-                _isSaving.value = false
+            }.onSuccess {
+                _uiEvent.send(UiEvent.Success("Ijarachi muvaffaqiyatli joylashtirildi!"))
+            }.onFailure { e ->
+                _uiEvent.send(
+                    UiEvent.ShowError(
+                        e.localizedMessage ?: "Saqlashda xatolik yuz berdi"
+                    )
+                )
             }
+
+            _isSaving.value = false
         }
     }
 
-
-
-    fun saveTenantPhoto(context: Context, bitmap: Bitmap): String? {
-        return try {
-            // Ilovaning ichki papkasiga saqlaymiz
+    /**
+     * Ijarachi rasmini qurilma ichki xotirasiga saqlash (Xavfsiz va optimal)
+     */
+    private fun saveTenantPhoto(bitmap: Bitmap): String? {
+        return runCatching {
             val dir = File(context.filesDir, "tenant_photos")
             if (!dir.exists()) dir.mkdirs()
 
             val file = File(dir, "tenant_${System.currentTimeMillis()}.jpg")
-            val stream = FileOutputStream(file)
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream)
-            stream.close()
 
-            file.absolutePath // Bazaga shu yo'lni yozamiz
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
+            // FileOutputStream ishlatilgach .use blok oqimni avtomatik va xavfsiz yopadi
+            FileOutputStream(file).use { stream ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream)
+            }
+
+            file.absolutePath
+        }.getOrNull()
     }
 }
 

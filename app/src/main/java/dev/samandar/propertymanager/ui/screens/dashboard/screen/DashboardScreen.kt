@@ -8,7 +8,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
@@ -47,10 +46,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.HowToReg
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material.icons.outlined.Payments
@@ -90,12 +92,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,10 +126,12 @@ import java.util.Locale
 
 @Composable
 fun DashboardScreen(
+    houseId: Int,                                  // ← YANGI: bu Dashboard qaysi xonadonga tegishli
     dashboardViewModel: DashboardViewModel,
     roomListViewModel: RoomListViewModel,
     onNavigateToRoomDetail: (Int) -> Unit,
-    onNavigateToSetting: () -> Unit,
+    onNavigateToPropiska: () -> Unit,
+    onNavigateBackToHouses: () -> Unit,             // ← YANGI: Xonadonlar ro'yxatiga qaytish
     navController: NavController,
 ) {
     val navBackStackEntry = navController.currentBackStackEntry
@@ -138,6 +141,10 @@ fun DashboardScreen(
     val uiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val activeContracts by dashboardViewModel.activeContractCount.collectAsStateWithLifecycle()
     val rooms by roomListViewModel.rooms.collectAsStateWithLifecycle()
+
+
+    val houseName by dashboardViewModel.houseName.collectAsStateWithLifecycle()
+    val houseAddress by dashboardViewModel.houseAddress.collectAsStateWithLifecycle()
 
 
     val floors = remember(rooms) {
@@ -157,6 +164,10 @@ fun DashboardScreen(
             ?: emptyList()
     }
 
+
+    LaunchedEffect(houseId) {
+        dashboardViewModel.loadHouseName(houseId)
+    }
 
 
     LaunchedEffect(uiState.selectedYear, uiState.selectedMonth) {
@@ -200,15 +211,19 @@ fun DashboardScreen(
         },
         topBar = {
             DashboardTopBar(
+                houseId = houseId,
                 uiState = uiState,
                 onEvent = dashboardViewModel::onEvent,
                 contractCount = activeContracts.toString(),
                 roomCount = rooms.size.toString(),
                 freeRoomCount = freeCount.toString(),
-                onSettingClicked = {
-                    onNavigateToSetting()
+                onPropiskaClicked = {
+                    onNavigateToPropiska()
                 },
-                navController = navController
+                onBackToHouses = onNavigateBackToHouses,
+                navController = navController,
+                houseName = houseName,
+                houseAddress = houseAddress
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -245,8 +260,8 @@ fun DashboardScreen(
             // Xonalar sarlavhasi
             item(span = { GridItemSpan(2) }) {
                 SectionHeader(
-                    title =stringResource(R.string.section_rooms_title),
-                    subtitle =  stringResource(R.string.section_rooms_subtitle, rooms.size)
+                    title = stringResource(R.string.section_rooms_title),
+                    subtitle = stringResource(R.string.section_rooms_subtitle, rooms.size)
                 )
             }
 
@@ -365,15 +380,19 @@ private fun FloorTabRow(
 
 
 // ════════════════════════════════════════════════════════════════
-// TOP BAR — to'liq qayta yozildi
+// TOP BAR
 // ════════════════════════════════════════════════════════════════
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DashboardTopBar(
+    houseId: Int,
+    houseName: String,
+    houseAddress: String,                            // ← YANGI: vaqt o'rniga manzil
     uiState: DashboardUiState,
     onEvent: (DashboardEvent) -> Unit,
-    onSettingClicked: () -> Unit,
+    onPropiskaClicked: () -> Unit,
+    onBackToHouses: () -> Unit,
     contractCount: String,
     roomCount: String,
     freeRoomCount: String,
@@ -391,27 +410,57 @@ private fun DashboardTopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Sarlavha
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        stringResource(R.string.dashboard_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        uiState.monthLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                // ── Orqaga tugma + Sarlavha (houseName + address) ──────────
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    PremiumBackButton(onClick = onBackToHouses)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = houseName,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LocationOn,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = houseAddress,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
 
-                // Tugmalar
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // ── Tugmalar ─────────────────────────────────────────────
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                    TopBarIconButton(
+                        icon = Icons.Outlined.HowToReg,
+                        contentDescription = "Settings",
+                        onClick = onPropiskaClicked
+                    )
+
                     TopBarIconButton(
                         icon = Icons.Outlined.CalendarMonth,
                         contentDescription = "calendar",
@@ -419,31 +468,25 @@ private fun DashboardTopBar(
                             val now = LocalDate.now()
                             navController.navigate(
                                 Screen.Month.createRoute(
-                                    now.year,
-                                    now.monthValue
+                                    houseId = houseId,
+                                    year = now.year,
+                                    month = now.monthValue
                                 )
                             )
                         }
                     )
-                    TopBarIconButton(
-                        icon = Icons.Outlined.Settings,
-                        contentDescription = "Settings",
-                        onClick = {
-                            onSettingClicked()
-                        }
-                    )
-
                 }
             }
+
+            // ── Chip qatori ──────────────────────────────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 2.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Oy chip — tanlash mumkin
                 DashboardChip(
                     label = uiState.monthLabel,
                     color = MaterialTheme.colorScheme.primary,
@@ -460,7 +503,6 @@ private fun DashboardTopBar(
                     trailingIcon = Icons.Rounded.KeyboardArrowDown,
                     onClick = { showCategoryStats = true }
                 )
-
                 InfoChip(
                     icon = Icons.Outlined.Description,
                     label = stringResource(R.string.chip_contracts, contractCount),
@@ -498,15 +540,43 @@ private fun DashboardTopBar(
     }
     if (showCategoryStats) {
         CategoryStatsDialog(
-            stats = uiState.categoryStats, // ViewModeldagi list
+            stats = uiState.categoryStats,
             onDismiss = { showCategoryStats = false },
+        )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Premium Back Button — doira ichida, subtle background bilan
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun PremiumBackButton(onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
+
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f))
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onClick()
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.ChevronLeft,
+            contentDescription = "Xonadonlar ro'yxatiga qaytish",
+            tint = MaterialTheme.colorScheme.onSurface.copy(0.8f),
+            modifier = Modifier.size(20.dp)
         )
     }
 }
 
 // ── Kichik yordamchi composable-lar ───────────────────────────
 @Composable
-private fun TopBarIconButton(
+fun TopBarIconButton(
     icon: ImageVector,
     contentDescription: String,
     badgeCount: Int = 0,
@@ -915,7 +985,7 @@ private fun PaymentStatusCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text =  stringResource(R.string.payment_title),
+                    text = stringResource(R.string.payment_title),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium,
@@ -1125,9 +1195,9 @@ internal fun RoomCard(roomWithStatus: RoomWithStatus, onClick: () -> Unit) {
         else -> Color(0xFFFF9500)
     }
     val statusLabel = when {
-        isFull  -> stringResource(R.string.room_status_full)
+        isFull -> stringResource(R.string.room_status_full)
         isEmpty -> stringResource(R.string.room_status_empty)
-        else    -> stringResource(R.string.room_status_partial)
+        else -> stringResource(R.string.room_status_partial)
     }
 
     Card(
@@ -1200,7 +1270,7 @@ internal fun RoomCard(roomWithStatus: RoomWithStatus, onClick: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     room.tariffs.forEachIndexed { index, tariff ->
                         TariffBlock(
-                            label =stringResource(R.string.room_tariff_label, index + 1),
+                            label = stringResource(R.string.room_tariff_label, index + 1),
                             tariff = tariff,
                         )
                     }
@@ -1270,9 +1340,9 @@ internal fun RoomCard(roomWithStatus: RoomWithStatus, onClick: () -> Unit) {
                     )
                     Text(
                         text = when (room.category) {
-                            RoomCategory.ECONOMY  -> stringResource(R.string.category_economy)
+                            RoomCategory.ECONOMY -> stringResource(R.string.category_economy)
                             RoomCategory.STANDARD -> stringResource(R.string.category_standard)
-                            RoomCategory.LUXURY   -> stringResource(R.string.category_luxury)
+                            RoomCategory.LUXURY -> stringResource(R.string.category_luxury)
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
@@ -1295,7 +1365,7 @@ private fun TariffBlock(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f))
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = 8.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1304,35 +1374,35 @@ private fun TariffBlock(
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 11.sp
+            fontSize = 10.sp
         )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Icon(
                 Icons.Outlined.Person,
                 contentDescription = null,
-                modifier = Modifier.size(12.dp),
+                modifier = Modifier.size(11.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text =stringResource(R.string.room_tariff_capacity, tariff.occupiedCount, tariff.totalCapacity),
+                text = stringResource(R.string.room_tariff_capacity, tariff.occupiedCount, tariff.totalCapacity),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 11.sp
+                fontSize = 10.sp
             )
         }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Icon(
                 Icons.Outlined.Payments,
                 contentDescription = null,
-                modifier = Modifier.size(11.dp),
+                modifier = Modifier.size(10.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
             Text(
@@ -1340,7 +1410,7 @@ private fun TariffBlock(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
-                fontSize = 11.sp
+                fontSize = 10.sp
             )
         }
     }

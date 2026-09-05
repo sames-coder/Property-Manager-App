@@ -808,4 +808,270 @@
     <string name="payment_count_text">Платежей: %d</string>
 
 
+
+
+    <string name="action_save">Сохранить</string>
+    <string name="action_ok">ОК</string>
+
+    <string name="payment_edit_title">Редактирование оплаты</string>
+    <string name="payment_edit_amount_label">Сумма (сум)</string>
+    <string name="payment_edit_date_label">Дата оплаты</string>
+    <string name="payment_edit_note_label">Примечание (необязательно)</string>
+    <string name="payment_edit_note_placeholder">Например: за январь</string>
+    <string name="payment_amount_invalid">Пожалуйста, введите корректную сумму</string>
+
+    <string name="payment_delete_title">Удаление оплаты</string>
+    <string name="payment_delete_message">Вы уверены, что хотите удалить оплату в размере %1$s (%2$s)? Это действие нельзя отменить.</string>
+    <string name="payment_delete_confirm">Удалить</string>
+
+    <string name="payments_edit_hint">Нажмите и удерживайте, чтобы изменить или удалить оплату</string>
+
+    <string name="payment_edit_period_label">Период</string>
+    <string name="payment_edit_month_label">Месяц</string>
+    <string name="payment_edit_year_label">Год</string>
+
+    <string name="payment_required_of">%1$s от</string>
+    <string name="payment_split_info">Разделено на %1$d платежей</string>
+
+
+    <string name="payment_edit_section_details">ДАННЫЕ ОБ ОПЛАТЕ</string>
+    <string name="payment_edit_section_period">ОТЧЕТНЫЙ ПЕРИОД</string>
+    <string name="payment_edit_section_note">ПРИМЕЧАНИЕ</string>
+    <string name="payment_edit_prev_month">Предыдущий месяц</string>
+    <string name="payment_edit_next_month">Следующий месяц</string>
+
+
+    <string name="add_payment_fine_label">Штраф за просрочку</string>
+    <string name="add_payment_fine_delay_days">Просрочка: %1$d дн.</string>
+    <string name="add_payment_total_with_fine_label">Итого к оплате (со штрафом)</string>
+
+
+    <string name="add_payment_max_amount_hint">Максимум: %1$s</string>
+    <string name="add_payment_remaining_after_label">Остаток после оплаты</string>
+    <string name="add_payment_fully_settled_label">Полная оплата ✓</string>
+
+    <string name="payment_line_fine">Штраф</string>
+    <string name="payment_line_total_payable">Итого к оплате</string>
+    <string name="payment_fine_delay_days">Просрочка: %d дн.</string>
+
+    <string name="payment_only_fine_remaining_hint">Сумма договора оплачена, остался только штраф</string>
+
+    <string name="add_payment_fine_frozen_hint">Сумма оплачена. Штраф (%1$s дн.) зафиксирован. Осталось оплатить только штраф.</string>
+
+    <string name="payment_error_nothing_entered">Пожалуйста, введите сумму оплаты</string>
+    <string name="payment_error_debt_amount_exceeds">Сумма превышает остаток долга</string>
+    <string name="payment_error_fine_amount_exceeds">Сумма превышает размер неоплаченного штрафа</string>
+
+
+
+
+    <string name="add_payment_pay_fine_confirm">Оплатить штраф</string>
+    <string name="add_payment_all_settled_title">Оплачено полностью</string>
+    <string name="add_payment_all_settled_subtitle">Сумма договора (%1$s) и штраф полностью погашены</string>
+    <string name="add_payment_fine_amount_title">Оплата штрафа</string>
+    <string name="add_payment_fine_fill_full">Оплатить полностью</string>
+    <string name="add_payment_fine_amount_label">Сумма штрафа</string>
+    <string name="add_payment_fine_amount_placeholder">Введите сумму штрафа</string>
+    <string name="add_payment_fine_max_hint">Максимальный штраф: %1$s</string>
+
+
+    <string name="payment_error_use_fine_only_flow">В этом случае можно оплатить только штраф</string>
+    <string name="payment_error_debt_not_settled">Задолженность по договору еще не погашена</string>
+    <string name="payment_fine_success">Штраф успешно оплачен</string>
+
+    <string name="payment_line_fine_calculation">Штраф (%1$d дн. × %2$s)</string>
+
+    <string name="payment_fine_remaining">Остаток: %1$s</string>
+
+    <string name="payments_stat_total_fine">Всего выплачено штрафов</string>
+
+    <string name="payment_fine_amount">Оплачено: %s</string>
+
+
+
+    <!-- Штраф — общий остаток (сводная строка) -->
+    <string name="fine_total_remaining">Общий остаток штрафа: %1$s</string>
+
+    <!-- Баннер штрафа — контекстное меню -->
+    <string name="fine_action_edit">Изменить штраф</string>
+    <string name="fine_action_waive">Списать штраф</string>
+
+    <!-- Штраф полностью оплачен (зелёный баннер) -->
+    <string name="fine_settled_label">Штраф полностью оплачен</string>
+    <string name="fine_settled_summary_with_delay">Просрочка %1$d дн. · %2$s</string>
+    <string name="fine_settled_summary_no_delay">%1$s</string>
+
+    <!-- Штраф не оплачен (красный баннер) -->
+    <string name="fine_outstanding_summary">Всего %1$s · Остаток %2$s</string>
+
+    <!-- Диалог редактирования штрафа -->
+    <string name="fine_edit_dialog_title">Изменить штраф</string>
+    <string name="fine_edit_total_label">Общая сумма начисленного штрафа: %1$s</string>
+    <string name="fine_edit_amount_label">Оплаченная сумма штрафа</string>
+    <string name="fine_edit_range_error">Должно быть от 0 до %1$s</string>
+
+    <!-- Диалог списания штрафа -->
+    <string name="fine_waive_dialog_title">Списать штраф</string>
+    <string name="fine_waive_confirm_message">Остаток штрафа в размере %1$s будет списан. Это действие нельзя отменить.</string>
+    <string name="fine_waive_confirm_button">Списать</string>
+
+    <!-- Сообщения ViewModel -->
+    <string name="fine_range_validation_error">Сумма штрафа должна быть от 0 до общей суммы штрафа</string>
+    <string name="fine_update_success">Штраф обновлён</string>
+    <string name="fine_update_error">Ошибка при обновлении штрафа: %1$s</string>
+
+
+
+    <string name="error_tenant_not_found">Арендатор не найден</string>
+    <string name="error_data_load_failed">Ошибка при загрузке данных</string>
+    <string name="error_contract_termination_failed">Ошибка при закрытии договора: %1$s</string>
+    <string name="error_update_failed">Ошибка: %1$s</string>
+    <string name="error_delete_failed">Ошибка при удалении: %1$s</string>
+    <string name="error_payment_update_failed">Ошибка при обновлении платежа: %1$s</string>
+    <string name="error_payment_delete_failed">Ошибка при удалении платежа: %1$s</string>
+
+    <string name="success_contract_terminated">Договор успешно закрыт</string>
+    <string name="success_data_saved">Данные успешно сохранены</string>
+    <string name="success_tenant_deleted">Арендатор успешно удален</string>
+    <string name="success_payment_updated">Платеж успешно обновлен</string>
+    <string name="success_payment_deleted">Платеж удален</string>
+
+    <string name="tenant_fine_indicator_description">Есть штраф</string>
+
+
+
+    <string name="update_tenant_photo_source_title">Выберите источник фото</string>
+    <string name="update_tenant_photo_camera">Камера</string>
+    <string name="update_tenant_photo_camera_hint">Сделать новое фото</string>
+    <string name="update_tenant_photo_gallery">Галерея</string>
+    <string name="update_tenant_photo_gallery_hint">Выбрать существующее фото</string>
+    <string name="update_tenant_camera_permission_denied">Нет разрешения на использование камеры</string>
+
+
+    <string name="fine_amount_dialog_title">Установка суммы штрафа</string>
+    <string name="fine_amount_dialog_description">Сумма за каждый день просрочки (сум):</string>
+    <string name="fine_amount_error_invalid">Введена некорректная сумма</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="currency_som">сум</string>
+
+    <!-- SettingsViewModel — статусные сообщения -->
+    <string name="status_logged_out">Вы вышли из аккаунта</string>
+    <string name="status_login_required">Сначала войдите в аккаунт Google</string>
+    <string name="status_no_internet">Нет подключения к интернету. Пожалуйста, включите интернет.</string>
+    <string name="status_process_started">Процесс начат…</string>
+    <string name="status_success">Успешно выполнено!</string>
+    <string name="error_unknown">Неизвестная ошибка</string>
+
+
+    <string name="settings_fine_system_label">Система штрафов</string>
+    <string name="settings_fine_toggle_title">Штраф за просрочку</string>
+    <string name="settings_fine_toggle_subtitle_enabled">Дневной штраф: %1$s сум</string>
+    <string name="settings_fine_toggle_subtitle_disabled">Система штрафов отключена</string>
+    <string name="settings_fine_edit_title">Изменить сумму штрафа</string>
+    <string name="settings_fine_edit_subtitle">За каждый день просрочки</string>
+
+    <string name="stats_empty">Нет данных для статистики</string>
+
+
+
+    <string name="registration_dialog_title">Выберите срок прописки</string>
+    <string name="registration_dialog_subtitle">Срок действия для арендатора</string>
+
+    <string name="registration_title">Статус прописки</string>
+    <string name="registration_period">%1$s – %2$s</string>
+    <string name="registration_edit">Редактировать</string>
+    <string name="registration_delete">Удалить</string>
+    <string name="registration_not_registered">В данный момент не прописан</string>
+    <string name="registration_add">Добавить прописку</string>
+
+    <string name="registration_status_active">Активно</string>
+    <string name="registration_status_expired">Истек</string>
+    <string name="registration_status_none">Нет</string>
+
+    <string name="registration_days_left">Осталось %1$d дн.</string>
+    <string name="registration_expired_days">Истекло %1$d дн. назад</string>
+
+    <string name="registration_delete_confirm_title">Удалить прописку?</string>
+    <string name="registration_delete_confirm_message">Вы действительно хотите безвозвратно удалить данные о прописке данного арендатора? Это действие нельзя будет отменить.</string>
+
+    <string name="registration_selected_period_label">Выбранный период</string>
+    <string name="registration_day_count">%d дн.</string>
+
+
+    <string name="propiska_title">Управление пропиской</string>
+    <string name="reg_tab_unregistered">Без прописки</string>
+    <string name="reg_tab_active">Активно</string>
+    <string name="reg_tab_expired">Истек срок</string>
+
+
+    <!-- ru -->
+    <string name="propiska_tab_unregistered">Не добавлена</string>
+    <string name="propiska_tab_active">Активна</string>
+    <string name="propiska_tab_expired">Истекла</string>
+    <string name="propiska_status_unregistered">Не добавлена</string>
+    <string name="propiska_status_active">Активна</string>
+    <string name="propiska_status_expired">Истекла</string>
+    <string name="propiska_action_edit">Изменить</string>
+    <string name="propiska_action_delete">Удалить</string>
+    <string name="propiska_delete_title">Удалить прописку</string>
+    <string name="propiska_delete_message">Удалить данные прописки для %1$s?</string>
+    <string name="propiska_delete_confirm">Удалить</string>
+    <string name="propiska_delete_cancel">Отмена</string>
+    <string name="propiska_days_left">Осталось %1$d дн.</string>
+    <string name="propiska_empty_unregistered">Нет жильцов без прописки</string>
+    <string name="propiska_empty_active">Нет активных прописок</string>
+    <string name="propiska_empty_expired">Нет истёкших прописок</string>
+
+    <string name="archive_title">Архив</string>
+    <string name="archive_subtitle">Архивированных арендаторов: %1$d</string>
+
+
+    <string name="action_copy">Копировать</string>
+    <string name="action_paste">Вставить</string>
+    <string name="tenant_copied_success">Данные скопированы</string>
+
+
+    <string name="house_screen_title">Филиалы</string>
+    <string name="house_screen_subtitle_count">Управляется %1$d филиалами</string>
+    <string name="house_screen_subtitle_empty">Управляйте своими филиалами отсюда</string>
+    <string name="house_settings_content_desc">Настройки</string>
+
+    <string name="house_all_branches">Все филиалы</string>
+    <string name="house_action_add">Добавить</string>
+
+    <string name="house_stat_rooms_short">Комнаты</string>
+    <string name="house_stat_tenants_short">Арендаторы</string>
+
+    <string name="house_menu_edit">Редактировать</string>
+    <string name="house_menu_delete">Удалить</string>
+
+    <string name="house_add_title">Новый филиал</string>
+    <string name="house_add_subtitle">Введите название и адрес филиала</string>
+    <string name="house_edit_title">Редактировать филиал</string>
+    <string name="house_edit_subtitle">Обновите данные</string>
+
+    <string name="house_field_name_label">Название филиала</string>
+    <string name="house_field_name_placeholder">Например: Филиал Чиланзар</string>
+    <string name="house_field_address_label">Адрес</string>
+    <string name="house_field_address_placeholder">Например: Ташкент, Чиланзар 5</string>
+
+    <string name="house_delete_title">Удалить филиал</string>
+    <string name="house_delete_message">Вы хотите удалить филиал \"%1$s\"? Это действие нельзя отменить.</string>
+    <string name="house_delete_confirm">Удалить</string>
+
+    <string name="house_empty_title">Пока нет филиалов</string>
+    <string name="house_empty_subtitle">Добавьте свой первый филиал\nи начните управление</string>
+
+    <string name="house_snackbar_added">Филиал добавлен</string>
+    <string name="house_snackbar_updated">Филиал обновлён</string>
+    <string name="house_snackbar_deleted">Филиал удалён</string>
+
+
+    <string name="error_houses_load_failed">Ошибка при загрузке филиалов</string>
+    <string name="error_house_name_blank">Название филиала не может быть пустым!</string>
+    <string name="error_house_save_failed">Ошибка при сохранении</string>
+    <string name="error_house_update_failed">Ошибка при обновлении</string>
+    <string name="error_house_delete_failed">Ошибка при удалении</string>
+
 </resources>

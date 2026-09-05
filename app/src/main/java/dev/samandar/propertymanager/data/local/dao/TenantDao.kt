@@ -2,6 +2,7 @@ package dev.samandar.propertymanager.data.local.dao
 
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -11,20 +12,21 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TenantDao {
-    @Query("SELECT * FROM tenants")
-    fun getAllTenants(): Flow<List<TenantEntity>>
+    @Query("SELECT * FROM tenants WHERE houseId = :houseId ORDER BY fullName ASC")
+    fun getAllTenants(houseId: Int): Flow<List<TenantEntity>>
+
+    @Query("SELECT * FROM tenants WHERE id = :id AND houseId = :houseId LIMIT 1")
+    suspend fun getTenantById(id: Int, houseId: Int): TenantEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTenant(tenant: TenantEntity): Long
 
-    @Query("SELECT * FROM tenants WHERE id = :id")
-    suspend fun getTenantById(id: Int): TenantEntity?
-
-    // QO'SHILDI: Update funksiyasi
     @Update
     suspend fun updateTenant(tenant: TenantEntity)
 
-    // QO'SHILDI: Delete funksiyasi
-    @Query("DELETE FROM tenants WHERE id = :id")
-    suspend fun deleteTenantById(id: Int)
+    @Delete
+    suspend fun deleteTenant(tenant: TenantEntity)
+
+    @Query("DELETE FROM tenants WHERE id = :id AND houseId = :houseId")
+    suspend fun deleteTenantById(id: Int, houseId: Int)
 }

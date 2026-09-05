@@ -67,6 +67,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
@@ -174,6 +175,9 @@ fun AddTenantScreen(
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val scope = rememberCoroutineScope()
+    val copiedTenant by viewModel.copiedTenant.collectAsStateWithLifecycle()
+
     // Form valid: xona va tarif tanlanishi shart
     val isFormValid = name.isNotBlank()
             && phone.isNotBlank()
@@ -211,6 +215,27 @@ fun AddTenantScreen(
                 },
                 navigationIcon = {
                     CustomBackIcon(onClick = onNavigateBack)
+                },
+                actions = {
+                    if (copiedTenant != null) {
+                        IconButton(onClick = {
+                            val data = copiedTenant ?: return@IconButton
+                            name = data.fullName
+                            phone = data.phoneNumber
+                            documentInfo = data.documentInfo
+                            birthDate = data.birthDate
+                            telegramUsername = data.telegramUsername?.trimStart('@').orEmpty()
+                            scope.launch {
+                                tenantPhoto = viewModel.loadClipboardPhoto(data.photoPath)
+                            }
+                        }) {
+                            Icon(
+                                Icons.Outlined.ContentPaste,
+                                contentDescription = stringResource(R.string.action_paste),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface

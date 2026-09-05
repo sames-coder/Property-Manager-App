@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -656,6 +657,7 @@ private fun OccupancyBar(capacity: Int, filled: Int, color: Color) {
 // TENANT KARTA — Apple-style ixcham
 // ════════════════════════════════════════════════════════════════
 
+
 @Composable
 private fun TenantCard(
     slot: TenantSlot,
@@ -666,20 +668,22 @@ private fun TenantCard(
 ) {
     val context = LocalContext.current
 
-    val (statusLabel, statusColor) = when (slot.thisMonthStatus) {
+    // Endi status shartnoma qarzi VA jarimani birgalikda hisobga oladi (RoomDetailViewModel'da hisoblangan)
+    val (statusLabel, statusColor) = when (slot.status) {
         PaymentStatus.FULL -> stringResource(R.string.payment_status_full) to GreenPaid
         PaymentStatus.PARTIAL -> stringResource(R.string.payment_status_partial) to OrangePart
         PaymentStatus.PENDING -> stringResource(R.string.payment_status_pending) to RedUnpaid
     }
     val somLabel = stringResource(R.string.format_som)
 
+    val hasDebt = slot.hasDebt
+    val hasFine = slot.hasFine
+    val totalPayable = slot.totalPayable
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(
@@ -693,15 +697,8 @@ private fun TenantCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Avatar
-                TenantAvatar(
-                    photoPath = photoPath,
-                    fullName = fullName,
-                    size = 36.dp,
-                    fontSize = 14.sp
-                )
+                TenantAvatar(photoPath = photoPath, fullName = fullName, size = 36.dp, fontSize = 14.sp)
 
-                // Ism + telefon
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -720,18 +717,36 @@ private fun TenantCard(
                     )
                 }
 
-                // To'lov holati badge
-                Surface(
-                    color = statusColor.copy(0.1f),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = statusLabel,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = statusColor
-                    )
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Surface(color = statusColor.copy(0.1f), shape = RoundedCornerShape(8.dp)) {
+                        Text(
+                            text = statusLabel,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = statusColor
+                        )
+                    }
+                    // Jarima bo'lsa — status ostida kichik ogohlantiruvchi belgi
+                    if (hasFine) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                Icons.Outlined.Warning,
+                                contentDescription = null,
+                                modifier = Modifier.size(11.dp),
+                                tint = RedUnpaid
+                            )
+                            Text(
+                                text = stringResource(R.string.payment_line_fine),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = RedUnpaid
+                            )
+                        }
+                    }
                 }
             }
 
@@ -753,9 +768,10 @@ private fun TenantCard(
                     PaymentLine(
                         label = stringResource(R.string.payment_line_paid),
                         value = formatSom(slot.thisMonthPaid, somLabel),
-                        valueColor = statusColor
+                        valueColor = if (slot.status == PaymentStatus.FULL) GreenPaid else statusColor
                     )
-                    if (slot.debtAmount > 0 && slot.thisMonthStatus != PaymentStatus.FULL) {
+
+                    if (hasDebt) {
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(0.3f),
                             thickness = 0.5.dp
@@ -765,6 +781,48 @@ private fun TenantCard(
                             value = formatSom(slot.debtAmount, somLabel),
                             valueColor = RedUnpaid,
                             bold = true
+                        )
+                    }
+
+                    // ── Jarima har doim tekshiriladi, bor bo'lsa ko'rsatiladi ──
+                    if (hasFine) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(0.3f),
+                            thickness = 0.5.dp
+                        )
+                        FineLine(
+                            delayDays = slot.delayDays,
+                            totalFineAmount = slot.totalFineAmount,
+                            somLabel = somLabel
+                        )
+                    }
+
+                    // ── Jami to'lanadigan summa (qarz + jarima birgalikda) ─
+                    if (hasFine && hasDebt) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(0.3f),
+                            thickness = 0.5.dp
+                        )
+                        PaymentLine(
+                            label = stringResource(R.string.payment_line_total_payable),
+                            value = formatSom(totalPayable, somLabel),
+                            valueColor = MaterialTheme.colorScheme.primary,
+                            bold = true
+                        )
+                    }
+
+                    // Shartnoma qismi to'langan, lekin faqat jarima qolgan holat — alohida ko'rsatiladi
+                    if (hasFine && !hasDebt) {
+                        Text(
+                            text = stringResource(R.string.payment_fine_remaining, formatSom(slot.fineAmount, somLabel)),                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = RedUnpaid
+                        )
+                        Text(
+                            text = stringResource(R.string.payment_only_fine_remaining_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = RedUnpaid,
+                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                         )
                     }
                 }
@@ -792,11 +850,11 @@ private fun TenantCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
+                /*Text(
                     text = stringResource(R.string.tenant_days_living, slot.daysLiving),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                )*/
             }
 
             HorizontalDivider(
@@ -809,7 +867,6 @@ private fun TenantCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Qo'ng'iroq
                 OutlinedIconTextButton(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Outlined.Call,
@@ -820,16 +877,12 @@ private fun TenantCard(
                         )
                     }
                 )
-
-                // Profil
                 OutlinedIconTextButton(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Outlined.Person,
                     label = stringResource(R.string.btn_profile),
                     onClick = { onNavigateToTenant(slot.tenant.id) }
                 )
-
-                // To'lov
                 FilledIconTextButton(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Outlined.Payments,
@@ -840,6 +893,60 @@ private fun TenantCard(
         }
     }
 }
+
+
+
+// ── Jarima satri komponenti ─────────────────────────────────────
+@Composable
+private fun FineLine(
+    delayDays: Int,
+    totalFineAmount: Double,
+    somLabel: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                Icons.Outlined.Warning,
+                contentDescription = null,
+                modifier = Modifier.size(13.dp),
+                tint = RedUnpaid
+            )
+            Text(
+                text = stringResource(R.string.payment_line_fine),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Surface(
+                color = RedUnpaid.copy(0.1f),
+                shape = RoundedCornerShape(6.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.payment_fine_delay_days, delayDays),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = RedUnpaid
+                )
+            }
+        }
+        Text(
+            text = formatSom(totalFineAmount, somLabel),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = RedUnpaid
+        )
+    }
+}
+
+
 
 // ── To'lov satr komponenti ────────────────────────────────────
 

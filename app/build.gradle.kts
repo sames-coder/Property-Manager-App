@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp) // Room uchun shart
+    alias(libs.plugins.ksp)
     id("com.google.dagger.hilt.android")
 }
 
@@ -32,11 +32,10 @@ android {
 
     buildTypes {
         getByName("debug") {
-            // Debug uchun maxsus sozlamalar
         }
         getByName("release") {
-            isMinifyEnabled = true // Proguard yoqildi
-            isShrinkResources = true // Resurslar qisqartirildi
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -74,19 +73,16 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
 
-    // UI
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
 
-    // Room - libs.versions.toml dan foydalanamiz (barchasini shu yerdan chaqiring)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // Hilt - barchasini libs.versions.toml dan chaqiring
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 

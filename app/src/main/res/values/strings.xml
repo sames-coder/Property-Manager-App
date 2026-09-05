@@ -825,5 +825,281 @@
 
 
 
+    <string name="action_save">Saqlash</string>
+    <string name="action_ok">OK</string>
+
+    <string name="payment_edit_title">To\'lovni tahrirlash</string>
+    <string name="payment_edit_amount_label">Summa (so\'m)</string>
+    <string name="payment_edit_date_label">To\'lov sanasi</string>
+    <string name="payment_edit_note_label">Izoh (ixtiyoriy)</string>
+    <string name="payment_edit_note_placeholder">Masalan: yanvar oyi uchun</string>
+    <string name="payment_amount_invalid">Iltimos, to\'g\'ri summa kiriting</string>
+
+    <string name="payment_delete_title">To\'lovni o\'chirish</string>
+    <string name="payment_delete_message">%1$s (%2$s) miqdoridagi to\'lovni o\'chirmoqchimisiz? Bu amalni bekor qilib bo\'lmaydi.</string>
+    <string name="payment_delete_confirm">O\'chirish</string>
+
+    <string name="payments_edit_hint">To\'lovni tahrirlash yoki o\'chirish uchun uni bosib turing</string>
+
+
+    <string name="payment_edit_period_label">Davr</string>
+    <string name="payment_edit_month_label">Oy</string>
+    <string name="payment_edit_year_label">Yil</string>
+
+
+    <!-- Oy bo'yicha bitta kartada guruhlangan to'lovlar uchun -->
+    <string name="payment_required_of">%1$s dan</string>
+    <string name="payment_split_info">%1$d ta to\'lovga bo\'lib to\'landi</string>
+
+
+
+    <!-- EditPaymentDialog — bo'lim sarlavhalari va stepper -->
+    <string name="payment_edit_section_details">TO\'LOV MA\'LUMOTLARI</string>
+    <string name="payment_edit_section_period">HISOB DAVRI</string>
+    <string name="payment_edit_section_note">IZOH</string>
+    <string name="payment_edit_prev_month">Oldingi oy</string>
+    <string name="payment_edit_next_month">Keyingi oy</string>
+
+
+    <string name="add_payment_fine_label">Kechikish jarimasi</string>
+    <string name="add_payment_fine_delay_days">%1$d kun kechikdi</string>
+    <string name="add_payment_total_with_fine_label">Jami to\'lov (jarima bilan)</string>
+
+    <string name="add_payment_max_amount_hint">Maksimal: %1$s</string>
+    <string name="add_payment_remaining_after_label">To\'lovdan keyin qoldiq</string>
+    <string name="add_payment_fully_settled_label">To\'liq to\'lanadi ✓</string>
+
+
+    <string name="payment_line_fine">Jarima</string>
+    <string name="payment_line_total_payable">Jami to\'lanadigan</string>
+    <string name="payment_fine_delay_days">%d kun kechikdi</string>
+
+    <string name="payment_only_fine_remaining_hint">Shartnoma summasi to\‘langan, faqat jarima qolgan</string>
+
+    <string name="add_payment_fine_frozen_hint">Shartnoma to‘langan. Jarima (%1$s kun) qayd etilgan. Faqat jarimani to‘lang.</string>
+
+
+
+    <string name="payment_error_nothing_entered">Iltimos, to\‘lov summasini kiriting</string>
+    <string name="payment_error_debt_amount_exceeds">Kiritilgan summa qolgan qarzdan oshib ketdi</string>
+    <string name="payment_error_fine_amount_exceeds">Kiritilgan jarima summasi hali to\‘lanmagan jarimadan oshib ketdi</string>
+
+
+    <string name="add_payment_pay_fine_confirm">Jarimani to\‘lash</string>
+    <string name="add_payment_all_settled_title">To\‘liq to\‘langan</string>
+    <string name="add_payment_all_settled_subtitle">Shartnoma summasi (%1$s) va jarima to\‘liq yopilgan</string>
+    <string name="add_payment_fine_amount_title">Jarima to\‘lovi</string>
+    <string name="add_payment_fine_fill_full">To\‘liq to\‘lash</string>
+    <string name="add_payment_fine_amount_label">Jarima summasi</string>
+    <string name="add_payment_fine_amount_placeholder">Jarima summasini kiriting</string>
+    <string name="add_payment_fine_max_hint">Maksimal jarima: %1$s</string>
+
+
+    <string name="payment_error_use_fine_only_flow">Bu holatda faqat jarimani to\‘lash mumkin</string>
+    <string name="payment_error_debt_not_settled">Shartnoma qarzi hali to\‘liq yopilmagan</string>
+    <string name="payment_fine_success">Jarima muvaffaqiyatli to\‘landi</string>
+
+    <string name="payment_line_fine_calculation">Jarima (%1$d kun × %2$s)</string>
+
+    <string name="payment_fine_remaining">Qoldiq: %1$s</string>
+
+    <string name="payments_stat_total_fine">Jami to\‘langan jarima</string>
+
+    <string name="payment_fine_amount">To‘landi: %s</string>
+
+
+
+
+    <!-- Jarima — umumiy qoldiq (summary strip) -->
+    <string name="fine_total_remaining">Jami jarima qoldig\'i: %1$s</string>
+
+    <!-- Jarima banner — kontekst menyu -->
+    <string name="fine_action_edit">Jarimani tahrirlash</string>
+    <string name="fine_action_waive">Jarimani kechirish</string>
+
+    <!-- Jarima to'langan holati (yashil banner) -->
+    <string name="fine_settled_label">Jarima to\'liq to\'landi</string>
+    <string name="fine_settled_summary_with_delay">%1$d kun kechikish · %2$s</string>
+    <string name="fine_settled_summary_no_delay">%1$s</string>
+
+    <!-- Jarima to'lanmagan holati (qizil banner) -->
+    <string name="fine_outstanding_summary">Jami %1$s · Qoldiq %2$s</string>
+
+    <!-- Jarimani tahrirlash dialogi -->
+    <string name="fine_edit_dialog_title">Jarimani tahrirlash</string>
+    <string name="fine_edit_total_label">Jami hisoblangan jarima: %1$s</string>
+    <string name="fine_edit_amount_label">To\'langan jarima summasi</string>
+    <string name="fine_edit_range_error">0 dan %1$s gacha bo\'lishi kerak</string>
+
+    <!-- Jarimani kechirish dialogi -->
+    <string name="fine_waive_dialog_title">Jarimani kechirish</string>
+    <string name="fine_waive_confirm_message">%1$s miqdoridagi jarima qoldig\'i kechiriladi. Bu amalni ortga qaytarib bo\'lmaydi.</string>
+    <string name="fine_waive_confirm_button">Kechirish</string>
+
+    <!-- ViewModel xabarlari -->
+    <string name="fine_range_validation_error">Jarima summasi 0 dan jami jarimagacha bo\'lishi kerak</string>
+    <string name="fine_update_success">Jarima yangilandi</string>
+    <string name="fine_update_error">Jarimani yangilashda xatolik: %1$s</string>
+
+
+    <string name="error_tenant_not_found">Ijarachi topilmadi</string>
+    <string name="error_data_load_failed">Ma\’lumotlarni yuklashda xatolik yuz berdi</string>
+    <string name="error_contract_termination_failed">Shartnomani tugatishda xatolik: %1$s</string>
+    <string name="error_update_failed">Xatolik: %1$s</string>
+    <string name="error_delete_failed">O\‘chirishda xatolik yuz berdi: %1$s</string>
+    <string name="error_payment_update_failed">To\‘lovni yangilashda xatolik: %1$s</string>
+    <string name="error_payment_delete_failed">To\‘lovni o\‘chirishda xatolik: %1$s</string>
+
+    <string name="success_contract_terminated">Shartnoma muvaffaqiyatli yakunlandi</string>
+    <string name="success_data_saved">Ma\’lumotlar muvaffaqiyatli saqlandi</string>
+    <string name="success_tenant_deleted">Ijarachi muvaffaqiyatli o\‘chirildi</string>
+    <string name="success_payment_updated">To\‘lov muvaffaqiyatli yangilandi</string>
+    <string name="success_payment_deleted">To\‘lov o\‘chirildi</string>
+
+    <string name="tenant_fine_indicator_description">Jarima mavjud</string>
+
+
+    <string name="update_tenant_photo_source_title">Rasm manbasini tanlang</string>
+    <string name="update_tenant_photo_camera">Kamera</string>
+    <string name="update_tenant_photo_camera_hint">Yangi surat olish</string>
+    <string name="update_tenant_photo_gallery">Galereya</string>
+    <string name="update_tenant_photo_gallery_hint">Mavjud rasmni tanlash</string>
+    <string name="update_tenant_camera_permission_denied">Kameradan foydalanish uchun ruxsat berilmadi</string>
+
+
+
+    <string name="fine_amount_dialog_title">Jarima summasini belgilash</string>
+    <string name="fine_amount_dialog_description">Har bir kechikilgan kun uchun summa (so\'m):</string>
+    <string name="fine_amount_error_invalid">Noto\'g\'ri summa kiritildi</string>
+    <string name="save">Saqlash</string>
+    <string name="cancel">Bekor qilish</string>
+
+    <string name="currency_som">so\'m</string>
+
+
+    <!-- SettingsViewModel — holat xabarlari -->
+    <string name="status_logged_out">Hisobdan chiqildi</string>
+    <string name="status_login_required">Avval Google hisobiga kiring</string>
+    <string name="status_no_internet">Internet ulanmagan. Iltimos, internet yoqing.</string>
+    <string name="status_process_started">Jarayon boshlandi…</string>
+    <string name="status_success">Muvaffaqiyatli bajarildi!</string>
+    <string name="error_unknown">Noma\'lum xatolik</string>
+
+
+    <string name="settings_fine_system_label">Jarima tizimi</string>
+    <string name="settings_fine_toggle_title">Kechikish uchun jarima</string>
+    <string name="settings_fine_toggle_subtitle_enabled">Kunlik jarima: %1$s so‘m</string>
+    <string name="settings_fine_toggle_subtitle_disabled">Jarima tizimi o\‘chirilgan</string>
+    <string name="settings_fine_edit_title">Jarima miqdorini o\‘zgartirish</string>
+    <string name="settings_fine_edit_subtitle">Har bir kechikilgan kun uchun</string>
+
+    <string name="stats_empty">Statistika uchun ma\'lumot topilmadi</string>
+
+
+
+    <string name="registration_dialog_title">Propiska muddatini tanlang</string>
+    <string name="registration_dialog_subtitle">Ijarachi uchun amal qilish muddati</string>
+
+    <string name="registration_title">Propiska holati</string>
+    <string name="registration_period">%1$s – %2$s</string>
+    <string name="registration_edit">Tahrirlash</string>
+    <string name="registration_delete">O\'chirish</string>
+    <string name="registration_not_registered">Hozirda propiskadan o\'tmagan</string>
+    <string name="registration_add">Propiska qo\'shish</string>
+
+    <string name="registration_status_active">Aktiv</string>
+    <string name="registration_status_expired">Muddati o\'tgan</string>
+    <string name="registration_status_none">Yo\'q</string>
+
+    <string name="registration_days_left">%1$d kun qoldi</string>
+    <string name="registration_expired_days">%1$d kun o\'tib ketgan</string>
+
+    <string name="registration_delete_confirm_title">Propiskani o\'chirish?</string>
+    <string name="registration_delete_confirm_message">Siz ushbu ijarachining propiska ma\'lumotlarini butunlay o\'chirib tashlamoqchimisiz? Bu amalni qaytarib bo\'lmaydi.</string>
+
+    <string name="registration_selected_period_label">Tanlangan davr</string>
+    <string name="registration_day_count">%d kun</string>
+
+
+
+    <string name="propiska_title">Propiska boshqaruvi</string>
+    <string name="reg_tab_unregistered">Propiskasiz</string>
+    <string name="reg_tab_active">Aktiv</string>
+    <string name="reg_tab_expired">Muddati o\'tgan</string>
+
+
+
+    <!-- uz -->
+    <string name="propiska_tab_unregistered">Qo\'shilmagan</string>
+    <string name="propiska_tab_active">Aktiv</string>
+    <string name="propiska_tab_expired">Muddati o\'tgan</string>
+    <string name="propiska_status_unregistered">Qo\'shilmagan</string>
+    <string name="propiska_status_active">Aktiv</string>
+    <string name="propiska_status_expired">Muddati o\'tgan</string>
+    <string name="propiska_action_edit">Tahrirlash</string>
+    <string name="propiska_action_delete">O\'chirish</string>
+    <string name="propiska_delete_title">Propiskani o\'chirish</string>
+    <string name="propiska_delete_message">%1$s uchun propiska ma\'lumotlari o\'chirilsinmi?</string>
+    <string name="propiska_delete_confirm">O\'chirish</string>
+    <string name="propiska_delete_cancel">Bekor qilish</string>
+    <string name="propiska_days_left">%1$d kun qoldi</string>
+    <string name="propiska_empty_unregistered">Propiskasi qo\'shilmagan ijarachilar yo\'q</string>
+    <string name="propiska_empty_active">Aktiv propiskalar yo\'q</string>
+    <string name="propiska_empty_expired">Muddati o\'tgan propiskalar yo\'q</string>
+
+
+    <string name="archive_title">Arxiv</string>
+    <string name="archive_subtitle">%1$d ta arxivlangan ijarachi</string>
+
+
+    <string name="action_copy">Nusxalash</string>
+    <string name="action_paste">Qo\'yish</string>
+    <string name="tenant_copied_success">Ma\'lumotlar nusxalandi</string>
+
+
+
+
+    <string name="house_screen_title">Filiallar</string>
+    <string name="house_screen_subtitle_count">%1$d ta filial boshqarilmoqda</string>
+    <string name="house_screen_subtitle_empty">Filiallaringizni shu yerdan boshqaring</string>
+    <string name="house_settings_content_desc">Sozlamalar</string>
+
+    <string name="house_all_branches">Barcha filiallar</string>
+    <string name="house_action_add">qo\'shish</string>
+
+    <string name="house_stat_rooms_short">Xonalar</string>
+    <string name="house_stat_tenants_short">Ijarachilar</string>
+
+    <string name="house_menu_edit">Tahrirlash</string>
+    <string name="house_menu_delete">O\'chirish</string>
+
+    <string name="house_add_title">Yangi filial</string>
+    <string name="house_add_subtitle">Filial nomi va manzilini kiriting</string>
+    <string name="house_edit_title">Filialni tahrirlash</string>
+    <string name="house_edit_subtitle">Ma\'lumotlarni yangilang</string>
+
+    <string name="house_field_name_label">Filial nomi</string>
+    <string name="house_field_name_placeholder">Masalan: Chilonzor filiali</string>
+    <string name="house_field_address_label">Manzil</string>
+    <string name="house_field_address_placeholder">Masalan: Toshkent, Chilonzor 5</string>
+
+    <string name="house_delete_title">Filialni o\'chirish</string>
+    <string name="house_delete_message">"%1$s" filialini o\'chirmoqchimisiz? Bu amalni qaytarib bo\'lmaydi.</string>
+    <string name="house_delete_confirm">O\'chirish</string>
+
+    <string name="house_empty_title">Hozircha filiallar yo\'q</string>
+    <string name="house_empty_subtitle">Birinchi filialingizni qo\'shing va\nboshqarishni boshlang</string>
+
+    <string name="house_snackbar_added">Filial qo\'shildi</string>
+    <string name="house_snackbar_updated">Filial yangilandi</string>
+    <string name="house_snackbar_deleted">Filial o\'chirildi</string>
+
+
+
+    <string name="error_houses_load_failed">Filiallarni yuklashda xatolik yuz berdi</string>
+    <string name="error_house_name_blank">Uy nomi bo\'sh bo\'lishi mumkin emas!</string>
+    <string name="error_house_save_failed">Saqlashda xatolik bo\'ldi</string>
+    <string name="error_house_update_failed">Yangilashda xatolik bo\'ldi</string>
+    <string name="error_house_delete_failed">O\'chirishda xatolik bo\'ldi</string>
 
 </resources>

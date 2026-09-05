@@ -58,71 +58,7 @@ class CalendarViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
 
-    init {
-        loadYearData(_uiState.value.selectedYear)
-    }
 
-    fun loadYearData(year: Int) {
-        viewModelScope.launch {
-            // Yil almashganda eski ma'lumot ekranda qoladi, faqat top progress-bar chiqadi
-            _uiState.update { it.copy(isLoading = true, error = null) }
-
-            runCatching { buildYearSummaries(year) }
-                .onSuccess { summaries ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            selectedYear = year,
-                            monthlySummaries = summaries,
-                        )
-                    }
-                }
-                .onFailure { e ->
-                    _uiState.update {
-                        it.copy(isLoading = false, error = e.message ?: "Ma'lumotlarni yuklab bo'lmadi")
-                    }
-                }
-        }
-    }
-
-    fun refresh() = loadYearData(_uiState.value.selectedYear)
-
-    // ── Asosiy hisoblash ─────────────────────────────────────────────
-
-    private suspend fun buildYearSummaries(year: Int): Map<Int, MonthSummary> = coroutineScope {
-        val tenants = tenantRepository.getAllTenants().first()
-
-        // Har bir tenant uchun shartnomalar ro'yxatini BIR MARTA, parallel olib kelamiz.
-        // (TenantListViewModel da bo'lgani kabi: contractRepository.getContractsByTenantId)
-        val contractListsByTenant: List<List<ContractDomain>> = tenants
-            .map { tenant -> async { contractRepository.getContractsByTenantId(tenant.id) } }
-            .awaitAll()
-
-        // 1-qadam: har bir oy uchun "tegishli" shartnomalarni aniqlaymiz — DB so'rovisiz,
-        // faqat xotiradagi ro'yxat ustida ishlaymiz.
-        val contractsByMonth: Map<Int, List<ContractDomain>> = (1..12).associateWith { month ->
-            resolveRelevantContracts(contractListsByTenant, year, month)
-        }
-
-        // 2-qadam: faqat statusga ta'sir qiladigan ACTIVE shartnomalar uchun to'lovlarni
-        // BIR MARTA va parallel ravishda olib kelamiz (oylar bo'yicha qayta so'rov yubormaslik uchun).
-        val activeContractIds = contractsByMonth.values
-            .flatten()
-            .filter { it.status == ContractStatus.ACTIVE }
-            .map { it.id }
-            .distinct()
-
-        val paymentsByContract: Map<Int, List<PaymentDomain>> = activeContractIds
-            .map { id -> async { id to paymentRepository.getPaymentsByContract(id) } }
-            .awaitAll()
-            .toMap()
-
-        // 3-qadam: har bir oy uchun yakuniy holatni hisoblaymiz (faqat xotirada, tez)
-        contractsByMonth.mapValues { (month, contracts) ->
-            val activeContracts = contracts.filter { it.status == ContractStatus.ACTIVE }
-            computeMonthSummary(activeContracts, paymentsByContract, year, month)
-        }
-    }
 
     /**
      * TenantListViewModel.buildUiState() dagi targetContract tanlash qoidasi bilan bir xil,

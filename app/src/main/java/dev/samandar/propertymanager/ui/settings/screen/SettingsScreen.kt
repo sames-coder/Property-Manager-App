@@ -34,8 +34,10 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.AlertDialog
@@ -78,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.samandar.propertymanager.R
 import dev.samandar.propertymanager.ui.components.AppSnackbar
 import dev.samandar.propertymanager.ui.screens.dashboard.components.CustomBackIcon
+import dev.samandar.propertymanager.ui.settings.components.FineAmountDialog
 import dev.samandar.propertymanager.ui.settings.components.LanguagePickerDialog
 import dev.samandar.propertymanager.ui.theme.ErrorRed
 
@@ -101,6 +104,12 @@ fun SettingsScreen(
     var showLangDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
+
+    // SettingsScreen ichida
+    val isFineEnabled by viewModel.isFineEnabled.collectAsStateWithLifecycle()
+    val fineAmount by viewModel.dailyFineAmount.collectAsStateWithLifecycle()
+
+    var showFineDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.statusMessage) {
         uiState.statusMessage?.let {
@@ -219,6 +228,35 @@ fun SettingsScreen(
                 )
             }
 
+            // Buni SettingsScreen ichida, "Ko'rinish" bo'limidan keyin qo'shing
+            SettingsSection(label = stringResource(R.string.settings_fine_system_label)) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_fine_toggle_title),
+                    subtitle = if (isFineEnabled)
+                        stringResource(R.string.settings_fine_toggle_subtitle_enabled, fineAmount)
+                    else stringResource(R.string.settings_fine_toggle_subtitle_disabled),
+                    icon = Icons.Default.Warning,
+                    iconBgColor = MaterialTheme.colorScheme.errorContainer.copy(0.3f),
+                    iconTint = MaterialTheme.colorScheme.error,
+                    checked = isFineEnabled,
+                    onCheckedChange = { viewModel.toggleFineSystem(it) }
+                )
+
+                if (isFineEnabled) {
+                    SettingsDivider()
+                    SettingsClickRow(
+                        title = stringResource(R.string.settings_fine_edit_title),
+                        subtitle = stringResource(R.string.settings_fine_edit_subtitle),
+                        icon = Icons.Default.Edit,
+                        iconBgColor = MaterialTheme.colorScheme.primary.copy(0.1f),
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        onClick = { showFineDialog = true }
+                    )
+                }
+            }
+
+
+
             // Google Drive bo'limi — faqat login bo'lganda
             AnimatedVisibility(
                 visible = isLoggedIn,
@@ -270,6 +308,17 @@ fun SettingsScreen(
                 showLangDialog = false
             },
             onDismiss = { showLangDialog = false }
+        )
+    }
+
+    if (showFineDialog) {
+        FineAmountDialog(
+            currentAmount = fineAmount,
+            onDismiss = { showFineDialog = false },
+            onConfirm = { newAmount ->
+                viewModel.updateFineAmount(newAmount)
+                showFineDialog = false
+            }
         )
     }
 }

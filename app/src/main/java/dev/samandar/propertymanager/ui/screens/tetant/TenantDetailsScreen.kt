@@ -12,29 +12,37 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.Edit
@@ -57,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -71,30 +80,32 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
+import dev.samandar.propertymanager.R
 import dev.samandar.propertymanager.data.local.entity.RoomCategory
 import dev.samandar.propertymanager.domain.model.ContractStatus
 import dev.samandar.propertymanager.domain.model.PaymentDomain
 import dev.samandar.propertymanager.domain.model.PaymentStatus
-import dev.samandar.propertymanager.domain.model.RoomWithStatus
 import dev.samandar.propertymanager.ui.components.AppSnackbar
+import dev.samandar.propertymanager.ui.propiska.viewmodel.RegistrationViewModel
 import dev.samandar.propertymanager.ui.screens.dashboard.components.CustomBackIcon
-import dev.samandar.propertymanager.ui.screens.dashboard.screen.displayName
+import dev.samandar.propertymanager.ui.screens.tetant.components.RegistrationEditDialog
+import dev.samandar.propertymanager.ui.screens.tetant.components.RegistrationStatusCard
 import dev.samandar.propertymanager.ui.screens.tetant.components.UpdateTenantSheet
 import dev.samandar.propertymanager.viewmodel.tenant.ContractWithPayments
 import dev.samandar.propertymanager.viewmodel.tenant.PaymentGroup
+import dev.samandar.propertymanager.viewmodel.tenant.TenantDetailsUiEvent
 import dev.samandar.propertymanager.viewmodel.tenant.TenantDetailsViewModel
-import dev.samandar.propertymanager.viewmodel.tenant.UiEvent
-import dev.samandar.propertymanager.viewmodel.tenant.groupPayments
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import dev.samandar.propertymanager.R
-import kotlinx.coroutines.launch
+import dev.samandar.propertymanager.ui.propiska.viewmodel.RegistrationUiEvent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 
 // Tugagan shartnoma uchun alpha qiymati — xira ko'rinish
-private const val FINISHED_ALPHA = 0.5f
+const val FINISHED_ALPHA = 0.5f
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,18 +127,42 @@ fun TenantDetailsScreen(
     var showEditSheet by remember { mutableStateOf(false) }
 
     val isContractActive = uiState.activeContract?.contract?.status == ContractStatus.ACTIVE
-
     var showDeleteDialog by remember { mutableStateOf(false) }
 
+    // ── To'lovni tahrirlash / o'chirish uchun holat ──────────────────────────
+    var editingPayment by remember { mutableStateOf<PaymentDomain?>(null) }
+    var deletingPayment by remember { mutableStateOf<PaymentDomain?>(null) }
+    var editingFineGroup by remember { mutableStateOf<PaymentGroup?>(null) }
+    var waivingFineGroup by remember { mutableStateOf<PaymentGroup?>(null) }
+
+    var showDialog by remember { mutableStateOf(false) }
+    var selectedContractId by remember { mutableStateOf<Int?>(null) }
+
+    val registrationViewModel: RegistrationViewModel = hiltViewModel()
+    val isRegSaving by registrationViewModel.isProcessing.collectAsStateWithLifecycle()
+    var registrationError by remember { mutableStateOf<String?>(null) }
+
+
+    LaunchedEffect(Unit) {
+        registrationViewModel.uiEvent.collect { event ->
+            when (event) {
+                is RegistrationUiEvent.Error -> {
+                    registrationError = event.message
+                    snackbarHostState.showSnackbar(event.message)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.Success -> {
+                // ── 🌟 's' harfi qo'shildi: TenantDetailsUiEvent ──
+                is TenantDetailsUiEvent.Success -> {
                     snackbarHostState.showSnackbar(event.message)
                 }
 
-                is UiEvent.ShowError -> {
+                is TenantDetailsUiEvent.ShowError -> {
                     snackbarHostState.showSnackbar(event.message)
                 }
             }
@@ -135,16 +170,32 @@ fun TenantDetailsScreen(
     }
 
 
+
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.tenant_title), fontWeight = FontWeight.SemiBold) },
+                title = {
+                    Text(
+                        stringResource(R.string.tenant_title),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 navigationIcon = {
                     CustomBackIcon(
                         onClick = onNavigateBack
                     )
                 },
                 actions = {
+                    if (uiState.activeContract?.contract?.status  == ContractStatus.FINISHED) {
+                        IconButton(onClick = { viewModel.copyTenantToClipboard() }) {
+                            Icon(
+                                imageVector = Icons.Outlined.ContentCopy,
+                                contentDescription = stringResource(R.string.action_copy)
+                            )
+                        }
+                    }
+
                     IconButton(onClick = { showEditSheet = true }) {
                         Icon(Icons.Outlined.Edit, "Edit")
                     }
@@ -244,13 +295,40 @@ fun TenantDetailsScreen(
                                 contex = context
                             )
                         }
+                        item {
+                            RegistrationStatusCard(
+                                status = contract.contract.regStatus,
+                                startDate = contract.contract.regStartDate,
+                                endDate = contract.contract.regEndDate,
+                                onEditClick = {
+                                    // Shartli himoya: agar finished bo'lsa, hatto dialog ham ochilmasin
+                                    if (isActive) {
+                                        selectedContractId = contract.contract.id
+                                        registrationError = null
+                                        showDialog = true
+                                    }
+                                },
+                                onDeleteClick = {
+                                    registrationViewModel.clearRegistration(
+                                        contractId = contract.contract.id,
+                                        onSuccess = {
+                                            // Baza 100% yozilgach — ekranni darhol yangilaymiz
+                                            viewModel.loadTenantDetails(tenantId)
+                                        }
+                                    )
+                                },
+                                isFinished = !isActive,
+                            )
+                        }
 
                         item {
-                            // To'lovlar tarixi — tugagan bo'lsa xira
                             PaymentsHistoryCard(
-                                contractPrice = contract.contract.agreedPrice,
-                                payments = contract.payments,
-                                isFinished = !isActive
+                                paymentGroups = contract.paymentGroups,
+                                isFinished = !isActive,
+                                onEditPayment = { payment -> editingPayment = payment },
+                                onDeletePayment = { payment -> deletingPayment = payment },
+                                onEditFine = { group -> editingFineGroup = group },
+                                onWaiveFine = { group -> waivingFineGroup = group },
                             )
                         }
                     } else {
@@ -258,23 +336,78 @@ fun TenantDetailsScreen(
                     }
 
                     item { Spacer(modifier = Modifier.height(8.dp)) }
+
+
                 }
+                // Dialog chaqiruvi — roomLabel to'g'ri formatlanadi
+                if (showTerminateDialog) {
+                    TerminateContractDialog(
+                        roomLabel = uiState.activeContract?.room?.let {
+                            stringResource(R.string.contract_room_from, it.number)
+                        } ?: stringResource(R.string.contract_room_fallback),
+                        onConfirm = {
+                            showTerminateDialog = false
+                            viewModel.terminateContract()
+                            contract?.contract?.let {
+                                registrationViewModel.clearRegistration(
+                                    contractId = it.id,
+                                    onSuccess = {
+                                        // Baza 100% yozilgach — ekranni darhol yangilaymiz
+                                        viewModel.loadTenantDetails(tenantId)
+                                    }
+                                )
+                            }
+                        },
+                        onDismiss = { showTerminateDialog = false }
+                    )
+                }
+
             }
         }
 
-        // Dialog chaqiruvi — roomLabel to'g'ri formatlanadi
-        if (showTerminateDialog) {
-            TerminateContractDialog(
-                roomLabel = uiState.activeContract?.room?.let {
-                    stringResource(R.string.contract_room_from, it.number)
-                } ?: stringResource(R.string.contract_room_fallback),
-                onConfirm = {
-                    showTerminateDialog = false
-                    viewModel.terminateContract()
-                },
-                onDismiss = { showTerminateDialog = false }
+
+        editingFineGroup?.let { group ->
+            EditFineDialog(
+                group = group,
+                onDismiss = { editingFineGroup = null },
+                onConfirm = { amount -> viewModel.updateMonthFine(group, amount); editingFineGroup = null }
             )
         }
+        waivingFineGroup?.let { group ->
+            WaiveFineConfirmDialog(
+                group = group,
+                onDismiss = { waivingFineGroup = null },
+                onConfirm = { viewModel.waiveMonthFine(group); waivingFineGroup = null }
+            )
+        }
+
+        if (showDialog) {
+            RegistrationEditDialog(
+                initialStartDate = uiState.activeContract?.contract?.regStartDate,
+                initialEndDate = uiState.activeContract?.contract?.regEndDate,
+                isSaving = isRegSaving,
+                errorMessage = registrationError,
+                onDismiss = { showDialog = false; registrationError = null },
+                onConfirm = { start, end ->
+                    selectedContractId?.let { id ->
+                        registrationViewModel.updateRegistration(
+                            contractId = id,
+                            startDate = start,
+                            endDate = end,
+                            onSuccess = {
+                                viewModel.loadTenantDetails(tenantId)
+                                showDialog = false
+                                registrationError = null
+                            }
+                            // onError chaqirilmasa ham bo'ladi — yuqoridagi
+                            // uiEvent collector snackbar/inline xatoni ko'rsatadi
+                        )
+                    }
+                }
+            )
+        }
+
+
         if (showEditSheet && uiState.tenant != null) {
             UpdateTenantSheet(
                 tenant = uiState.tenant!!,
@@ -319,6 +452,40 @@ fun TenantDetailsScreen(
                     }
                 },
                 containerColor = MaterialTheme.colorScheme.surface
+            )
+        }
+
+        // ── To'lovni tahrirlash dialogi ───────────────────────────────────────
+        editingPayment?.let { payment ->
+            EditPaymentDialog(
+                payment = payment,
+                onDismiss = { editingPayment = null },
+                // 5 ta parametrni qabul qiladigan qilib yozing
+                onConfirm = { amount, dateMillis, note, year, month ->
+
+                    viewModel.updatePayment(
+                        original = payment,
+                        newAmount = amount,
+                        newDateMillis = dateMillis,
+                        newNote = note,
+                        newYear = year,     // Dialogdan kelayotgan yil
+                        newMonth = month    // Dialogdan kelayotgan oy
+                    )
+
+                    editingPayment = null
+                }
+            )
+        }
+
+        // ── To'lovni o'chirish tasdiqlash dialogi ────────────────────────────
+        deletingPayment?.let { payment ->
+            DeletePaymentConfirmDialog(
+                payment = payment,
+                onDismiss = { deletingPayment = null },
+                onConfirm = {
+                    viewModel.deletePayment(payment)
+                    deletingPayment = null
+                }
             )
         }
     }
@@ -491,7 +658,8 @@ fun TenantProfileCard(
                             val url = "https://t.me/$username"
                             try {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                            } catch (_: ActivityNotFoundException) { }
+                            } catch (_: ActivityNotFoundException) {
+                            }
                         } else {
                             onShowSnackbar(context.getString(R.string.telegram_username_missing))
                         }
@@ -631,7 +799,6 @@ fun TenantAvatar(
         }
     }
 }
-
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -787,7 +954,9 @@ private fun DocumentInfoDialog(
                         DocumentInfoRow(
                             icon = Icons.Default.CalendarMonth,
                             label = stringResource(R.string.document_field_birth_date),
-                            value = if (birthDate != 0L) formatBirthDate(birthDate) else stringResource(R.string.document_not_entered)
+                            value = if (birthDate != 0L) formatBirthDate(birthDate) else stringResource(
+                                R.string.document_not_entered
+                            )
                         )
                         DialogDivider()
                         DocumentInfoRow(
@@ -908,10 +1077,11 @@ private fun ContractCard(
     data: ContractWithPayments,
     previousContracts: List<ContractWithPayments>,
     isFinished: Boolean,
-    contex: Context
+    contex: Context,
 ) {
     var showPrevious by remember { mutableStateOf(false) }
-    val roomLabel = data.room?.let { stringResource(R.string.contract_room_value, it.number) } ?: stringResource(R.string.contract_room_closed)
+    val roomLabel = data.room?.let { stringResource(R.string.contract_room_value, it.number) }
+        ?: stringResource(R.string.contract_room_closed)
 
     // Tugagan bo'lsa karta xira
     val cardAlpha = if (isFinished) FINISHED_ALPHA else 1f
@@ -942,7 +1112,7 @@ private fun ContractCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ){
+                ) {
                     Text(
                         text = stringResource(R.string.contract_card_title),
                         style = MaterialTheme.typography.titleMedium,
@@ -997,7 +1167,7 @@ private fun ContractCard(
                 ContractStat(
                     icon = Icons.Default.Payments,
                     label = stringResource(R.string.contract_amount_label),
-                    value = formatSom(data.contract.agreedPrice,contex),
+                    value = formatSom(data.contract.agreedPrice, contex),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -1016,7 +1186,11 @@ private fun ContractCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = formatContractPeriod(data.contract.checkInDate, data.contract.endDate,contex),
+                    text = formatContractPeriod(
+                        data.contract.checkInDate,
+                        data.contract.endDate,
+                        contex
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1036,7 +1210,10 @@ private fun ContractCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text =  stringResource(R.string.contract_previous_title, previousContracts.size),
+                        text = stringResource(
+                            R.string.contract_previous_title,
+                            previousContracts.size
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1057,7 +1234,7 @@ private fun ContractCard(
                         modifier = Modifier.padding(top = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        previousContracts.forEach { PreviousContractRow(it,contex) }
+                        previousContracts.forEach { PreviousContractRow(it, contex) }
                     }
                 }
             }
@@ -1108,8 +1285,9 @@ private fun ContractStat(
 }
 
 @Composable
-private fun PreviousContractRow(data: ContractWithPayments,contex: Context) {
-    val roomLabel = data.room?.let {stringResource(R.string.contract_room_value, it.number) } ?: "Xona #${data.contract.roomId}"
+private fun PreviousContractRow(data: ContractWithPayments, contex: Context) {
+    val roomLabel = data.room?.let { stringResource(R.string.contract_room_value, it.number) }
+        ?: "Xona #${data.contract.roomId}"
 
     Row(
         modifier = Modifier
@@ -1129,7 +1307,11 @@ private fun PreviousContractRow(data: ContractWithPayments,contex: Context) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = formatContractPeriod(data.contract.checkInDate, data.contract.endDate, context = contex),
+                text = formatContractPeriod(
+                    data.contract.checkInDate,
+                    data.contract.endDate,
+                    context = contex
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1142,7 +1324,9 @@ private fun PreviousContractRow(data: ContractWithPayments,contex: Context) {
 private fun ContractStatusPill(status: ContractStatus) {
     val (label, color) = when (status) {
         ContractStatus.ACTIVE -> stringResource(R.string.contract_status_active) to Color(0xFF34C759)
-        ContractStatus.FINISHED -> stringResource(R.string.contract_status_finished) to Color(0xFF8E8E93)
+        ContractStatus.FINISHED -> stringResource(R.string.contract_status_finished) to Color(
+            0xFF8E8E93
+        )
     }
     Surface(color = color.copy(alpha = 0.14f), shape = RoundedCornerShape(8.dp)) {
         Text(
@@ -1156,68 +1340,43 @@ private fun ContractStatusPill(status: ContractStatus) {
 }
 
 
-// PaymentYearGroup — yangi data class
-data class PaymentYearGroup(
-    val year: Int,
-    val monthCount: Int,
-    val paymentCount: Int,
-    val totalPaid: Double,
-    val groups: List<PaymentGroup>, // mavjud PaymentGroup
-)
+// ─────────────────────────────────────────────────────────────────────────────
+//  Yil bo'yicha guruhlash — endi tayyor PaymentGroup ustida ishlaydi
+// ─────────────────────────────────────────────────────────────────────────────
 
-fun groupByYear(
-    payments: List<PaymentDomain>,
-    contractPrice: Double,
-): List<PaymentYearGroup> {
-    val cal = java.util.Calendar.getInstance()
-    return payments
-        .groupBy { p ->
-            cal.timeInMillis = p.paymentDate
-            cal.get(java.util.Calendar.YEAR)
-        }
-        .map { (year, yearPayments) ->
-            val groups = groupPayments(yearPayments, contractPrice)
-            PaymentYearGroup(
-                year = year,
-                monthCount = groups.size,
-                paymentCount = yearPayments.size,
-                totalPaid = yearPayments.sumOf { it.amount },
-                groups = groups,
-            )
-        }
-        .sortedByDescending { it.year }
+data class PaymentYearGroup(val year: Int, val groups: List<PaymentGroup>) {
+    val monthCount: Int get() = groups.size
+    val paymentCount: Int get() = groups.sumOf { it.payments.size }
+    val totalPaid: Double get() = groups.sumOf { it.totalPaid }
 }
 
-
-
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  PaymentsHistoryCard — Premium redesign
-//  Joylashtirish: TenantDetailsScreen.kt ichida mavjud versiyani almashtiring
-// ─────────────────────────────────────────────────────────────────────────────
+fun groupByYear(paymentGroups: List<PaymentGroup>): List<PaymentYearGroup> =
+    paymentGroups
+        .groupBy { it.year }
+        .map { (year, groups) -> PaymentYearGroup(year, groups.sortedByDescending { it.month }) }
+        .sortedByDescending { it.year }
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  PaymentsHistoryCard — Premium redesign
-//  Joylashtirish: TenantDetailsScreen.kt ichida mavjud versiyani almashtiring
+//  PaymentsHistoryCard
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 fun PaymentsHistoryCard(
-    contractPrice: Double,
-    payments: List<PaymentDomain>,
+    paymentGroups: List<PaymentGroup>,
     isFinished: Boolean,
+    onEditPayment: (PaymentDomain) -> Unit = {},
+    onDeletePayment: (PaymentDomain) -> Unit = {},
+    onEditFine: (PaymentGroup) -> Unit = {},
+    onWaiveFine: (PaymentGroup) -> Unit = {},
 ) {
-    val yearGroups = remember(payments) { groupByYear(payments, contractPrice) }
-    val currentYear = remember { java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) }
-
+    val yearGroups = remember(paymentGroups) { groupByYear(paymentGroups) }
     val expandedYears = remember(yearGroups) {
-        mutableStateMapOf<Int, Boolean>().apply {
-            yearGroups.forEach { put(it.year, false) }
-        }
+        mutableStateMapOf<Int, Boolean>().apply { yearGroups.forEach { put(it.year, false) } }
     }
 
-    val totalPaid = remember(payments) { payments.sumOf { it.amount } }
+    val totalPaid = remember(paymentGroups) { paymentGroups.sumOf { it.totalPaid } }
+    val totalUnpaidFine = remember(paymentGroups) { paymentGroups.sumOf { it.unpaidFineAmount } }
+    val paymentCount = remember(paymentGroups) { paymentGroups.sumOf { it.payments.size } }
     val cardAlpha = if (isFinished) 0.55f else 1f
 
     Card(
@@ -1231,15 +1390,15 @@ fun PaymentsHistoryCard(
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
 
-            // ── Header ──────────────────────────────────────────────────────
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1252,47 +1411,53 @@ fun PaymentsHistoryCard(
                     ) {
                         Icon(
                             Icons.Default.Payments,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            null,
+                            Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     Text(
-                        stringResource(R.string.payments_card_title),
+                        text = stringResource(R.string.payments_card_title),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (isFinished) ArchivedBadge()
             }
 
-            if (payments.isEmpty()) {
+            if (paymentGroups.isEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 EmptyPayments()
                 return@Column
             }
 
             Spacer(Modifier.height(16.dp))
-
-            // ── Summary strip ───────────────────────────────────────────────
             PaymentSummaryStrip(
                 totalPaid = totalPaid,
-                paymentCount = payments.size,
+                totalUnpaidFine = totalUnpaidFine,
+                paymentCount = paymentCount
             )
-
             Spacer(Modifier.height(16.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(0.4f), thickness = 0.5.dp)
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(0.4f),
+                thickness = 0.5.dp
+            )
             Spacer(Modifier.height(12.dp))
 
-            // ── Year accordions ─────────────────────────────────────────────
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 yearGroups.forEach { yearGroup ->
                     PremiumYearBlock(
                         yearGroup = yearGroup,
                         isExpanded = expandedYears[yearGroup.year] == true,
                         onToggle = {
-                            expandedYears[yearGroup.year] = !(expandedYears[yearGroup.year] ?: false)
-                        }
+                            expandedYears[yearGroup.year] =
+                                !(expandedYears[yearGroup.year] ?: false)
+                        },
+                        onEditPayment = onEditPayment,
+                        onDeletePayment = onDeletePayment,
+                        onEditFine = onEditFine,
+                        onWaiveFine = onWaiveFine,
                     )
                 }
             }
@@ -1301,109 +1466,89 @@ fun PaymentsHistoryCard(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  PaymentSummaryStrip — 3 ta stat horizontal
+//  PaymentSummaryStrip — endi "jami to'lov" + "umumiy jarima qoldig'i"
 // ─────────────────────────────────────────────────────────────────────────────
 
-
 @Composable
-private fun PaymentSummaryStrip(
-    totalPaid: Double,
-    paymentCount: Int,
-) {
+private fun PaymentSummaryStrip(totalPaid: Double, totalUnpaidFine: Double, paymentCount: Int) {
     val context = LocalContext.current
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.primary.copy(0.06f),
-                RoundedCornerShape(14.dp)
-            )
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Chap: label + summa
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(R.string.payments_stat_total),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = formatSomCompact(totalPaid, context),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-
-        // O'ng: to'lovlar soni pill
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.primary.copy(0.12f)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    MaterialTheme.colorScheme.primary.copy(0.06f),
+                    RoundedCornerShape(14.dp)
+                )
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.weight(1f)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Payments,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                Text(
+                    stringResource(R.string.payments_stat_total),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = stringResource(id = R.string.payment_count_text, paymentCount),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    formatSomCompact(totalPaid, context),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
+            }
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.primary.copy(0.12f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Payments,
+                        null,
+                        Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        stringResource(id = R.string.payment_count_text, paymentCount),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
 }
 
-
-@Composable
-private fun SummaryStatItem(
-    value: String,
-    label: String,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = valueColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
-//  PremiumYearBlock — yil accordion
+//  PremiumYearBlock
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun PremiumYearBlock(
     yearGroup: PaymentYearGroup,
     isExpanded: Boolean,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
+    onEditPayment: (PaymentDomain) -> Unit,
+    onDeletePayment: (PaymentDomain) -> Unit,
+    onEditFine: (PaymentGroup) -> Unit,
+    onWaiveFine: (PaymentGroup) -> Unit,
 ) {
     val context = LocalContext.current
     val rotationAngle by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(220),
+        if (isExpanded) 180f else 0f,
+        tween(220),
         label = "chevron_rotation"
     )
 
@@ -1411,9 +1556,8 @@ private fun PremiumYearBlock(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.background.copy(0.5f))
+            .background(MaterialTheme.colorScheme.background.copy(0.7f))
     ) {
-        // ── Year header row ────────────────────────────────────────────────
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1423,52 +1567,44 @@ private fun PremiumYearBlock(
                     onClick = onToggle
                 )
                 .padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Box(
+                modifier = Modifier
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(0.12f),
+                        RoundedCornerShape(8.dp)
+                    )
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                // Year badge
-                Box(
-                    modifier = Modifier
-                        .background(
-                            MaterialTheme.colorScheme.primary.copy(0.12f),
-                            RoundedCornerShape(8.dp)
-                        )
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = "${yearGroup.year}",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Column {
-                    Text(
-                        text = formatSom(yearGroup.totalPaid, context),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(
-                            id = R.string.year_group_info,
-                            yearGroup.monthCount,
-                            yearGroup.paymentCount
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    "${yearGroup.year}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
-
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    formatSom(yearGroup.totalPaid, context),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    stringResource(
+                        id = R.string.year_group_info,
+                        yearGroup.monthCount,
+                        yearGroup.paymentCount
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
             Icon(
-                imageVector = Icons.Default.ExpandMore,
-                contentDescription = null,
+                Icons.Default.ExpandMore, null,
                 modifier = Modifier
                     .size(20.dp)
                     .graphicsLayer { rotationZ = rotationAngle },
@@ -1476,7 +1612,6 @@ private fun PremiumYearBlock(
             )
         }
 
-        // ── Month rows (animated) ──────────────────────────────────────────
         AnimatedVisibility(
             visible = isExpanded,
             enter = fadeIn(tween(180)) + expandVertically(tween(220)),
@@ -1486,157 +1621,1054 @@ private fun PremiumYearBlock(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp)
+                    .padding( vertical = 8.dp)
+                    .padding(start = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                yearGroup.groups.forEachIndexed { index, group ->
-                    PremiumMonthRow(group = group)
-                    if (index != yearGroup.groups.lastIndex) {
+                yearGroup.groups.forEach { group ->
+                    MonthPaymentCard(
+                        group = group,
+                        onEditPayment = onEditPayment,
+                        onDeletePayment = onDeletePayment,
+                        onEditFine = onEditFine,
+                        onWaiveFine = onWaiveFine,
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+            }
+        }
+    }
+}
+// ─────────────────────────────────────────────────────────────────────────────
+//  MonthPaymentCard — jarima holati 3 xil aniq ko'rinishga ega:
+//   • Jarima yo'q            → oddiy neytral border, banner yo'q
+//   • Jarima bor + to'lanmagan → qizil border + ogohlantirish banneri
+//   • Jarima bor + to'liq to'langan → neytral border + yashil "to'landi" belgisi
+//  Bu bilan foydalanuvchi bitta qarashda "diqqat talab qiladimi yo'qmi"ni ажратади.
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun MonthPaymentCard(
+    group: PaymentGroup,
+    onEditPayment: (PaymentDomain) -> Unit,
+    onDeletePayment: (PaymentDomain) -> Unit,
+    onEditFine: (PaymentGroup) -> Unit,
+    onWaiveFine: (PaymentGroup) -> Unit,
+) {
+    val monthNames = stringArrayResource(R.array.month_names)
+    val monthLabel = "${monthNames[group.month - 1]} ${group.year}"
+
+    val (statusLabel, statusColor) = when (group.status) {
+        PaymentStatus.FULL -> stringResource(R.string.payment_status_full) to Color(0xFF34C759)
+        PaymentStatus.PARTIAL -> stringResource(R.string.payment_status_partial) to Color(0xFFFF9500)
+        PaymentStatus.PENDING -> stringResource(R.string.payment_status_pending) to Color(0xFFFF3B30)
+    }
+    val isSplit = group.payments.size > 1
+
+    // Jarima bilan bog'liq holatlar — faqat SHU YERDA hisoblanadi, boshqa
+    // joyda takrorlanmaydi. `hasOutstandingFine` = border va banner rangini
+    // belgilaydigan yagona shart.
+    val hasOutstandingFine = group.hasFine && !group.isFineSettled
+    val hasSettledFine = group.hasFine && group.isFineSettled
+
+    val borderColor = if (hasOutstandingFine) {
+        MaterialTheme.colorScheme.error.copy(alpha = 0.22f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.background.copy(alpha = 0.4f),
+        border = BorderStroke(width = 1.dp, color = borderColor)
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
+
+            // ── Oy nomi + status pill ────────────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CalendarMonth,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = monthLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier
+                        .background(statusColor.copy(alpha = 0.1f), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Box(modifier = Modifier.size(6.dp).background(statusColor, CircleShape))
+                    Text(
+                        text = statusLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = statusColor,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
+            Spacer(Modifier.height(8.dp))
+
+            if (isSplit) {
+                Text(
+                    text = stringResource(R.string.payment_split_info, group.payments.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(6.dp))
+            }
+
+            // ── Har bir qism-to'lov ────────────────────────────────────────
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                group.payments.forEachIndexed { index, payment ->
+                    PaymentSubRow(
+                        index = index + 1,
+                        showIndex = isSplit,
+                        payment = payment,
+                        onEdit = onEditPayment,
+                        onDelete = onDeletePayment,
+                    )
+                    if (index != group.payments.lastIndex) {
                         HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 6.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(0.3f),
+                            modifier = Modifier.padding(vertical = 1.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
                             thickness = 0.5.dp
                         )
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+            }
+
+            // ── Jarima bloki — faqat jarima mavjud bo'lsa (to'langan yoki yo'q) ──
+            AnimatedVisibility(
+                visible = group.hasFine,
+                enter = fadeIn(tween(200)) + expandVertically(tween(200)),
+                exit = fadeOut(tween(150)) + shrinkVertically(tween(150))
+            ) {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    if (hasOutstandingFine) {
+                        FineOutstandingBanner(group = group, onEdit = onEditFine, onWaive = onWaiveFine)
+                    } else if (hasSettledFine) {
+                        FineSettledBanner(group = group, onEdit = onEditFine)
+                    }
+                }
             }
         }
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  PremiumMonthRow — oy sarlavhasi + to'lovlar
+//  FineOutstandingBanner — jarima hali TO'LANMAGAN: qizil, ogohlantiruvchi.
+//  Bosib turilsa (long-press) — tahrirlash / kechirish menyusi chiqadi.
 // ─────────────────────────────────────────────────────────────────────────────
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PremiumMonthRow(group: PaymentGroup) {
-    val MonthNamesUz = stringArrayResource(R.array.month_names)
-    val context = LocalContext.current
+private fun FineOutstandingBanner(
+    group: PaymentGroup,
+    onEdit: (PaymentGroup) -> Unit,
+    onWaive: (PaymentGroup) -> Unit,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressAlpha by animateFloatAsState(
+        targetValue = if (isPressed || menuExpanded) 1f else 0f,
+        animationSpec = tween(120),
+        label = "fine_outstanding_bg"
+    )
 
-    val (statusLabel, statusColor) = when (group.status) {
-        PaymentStatus.FULL     -> stringResource(R.string.payment_status_full)    to Color(0xFF34C759)
-        PaymentStatus.PARTIAL  -> stringResource(R.string.payment_status_partial) to Color(0xFFFF9500)
-        PaymentStatus.PENDING  -> stringResource(R.string.payment_status_pending) to Color(0xFFFF3B30)
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    ) {
-        // Month + status pill
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = {},
+                    onLongClick = { menuExpanded = true },
+                ),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.error.copy(alpha = 0.07f + 0.05f * pressAlpha),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.18f))
         ) {
-            Text(
-                text = "${MonthNamesUz[group.month - 1]} ${group.year}",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            // Compact pill: just status dot + label + amount
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
                 modifier = Modifier
-                    .background(statusColor.copy(0.1f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(6.dp)
-                        .background(statusColor, CircleShape)
-                )
-                Text(
-                    text = "${statusLabel} · ${formatSom(group.totalPaid, context)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = statusColor
+                        .size(28.dp)
+                        .background(MaterialTheme.colorScheme.error.copy(0.12f), RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (group.delayDays > 0)
+                            stringResource(R.string.payment_fine_delay_days, group.delayDays)
+                        else stringResource(R.string.payment_line_fine),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.error,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.fine_outstanding_summary,
+                            formatCompactSom(group.totalFineAmount),
+                            formatCompactSom(group.unpaidFineAmount)
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp).alpha(0.45f),
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
         }
 
-        // Payment lines
-        if (group.payments.size == 1) {
-            // Single payment — inline, no bullet clutter
-            val p = group.payments.first()
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.fine_action_edit)) },
+                leadingIcon = { Icon(Icons.Outlined.Edit, null, tint = MaterialTheme.colorScheme.primary) },
+                onClick = { menuExpanded = false; onEdit(group) }
+            )
+            /*DropdownMenuItem(
+                text = { Text(stringResource(R.string.fine_action_waive), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                onClick = { menuExpanded = false; onWaive(group) }
+            )*/
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FineSettledBanner(
+    group: PaymentGroup,
+    onEdit: (PaymentGroup) -> Unit,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val successColor = Color(0xFF34C759)
+    val pressAlpha by animateFloatAsState(
+        targetValue = if (isPressed || menuExpanded) 1f else 0f,
+        animationSpec = tween(120),
+        label = "fine_settled_bg"
+    )
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = {},
+                    onLongClick = { menuExpanded = true },
+                ),
+            shape = RoundedCornerShape(12.dp),
+            color = successColor.copy(alpha = 0.06f + 0.04f * pressAlpha),
+            border = BorderStroke(1.dp, successColor.copy(alpha = 0.16f))
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 5.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = formatSom(p.amount, context),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = formatDate(p.paymentDate),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.7f)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .background(successColor.copy(0.14f), RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        tint = successColor
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.fine_settled_label),                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = successColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = if (group.delayDays > 0)
+                            stringResource(R.string.fine_settled_summary_with_delay, group.delayDays, formatCompactSom(group.totalFineAmount))
+                        else
+                            stringResource(R.string.fine_settled_summary_no_delay, formatCompactSom(group.totalFineAmount)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            if (!p.note.isNullOrBlank()) {
-                Text(
-                    text = p.note,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f),
-                    modifier = Modifier.padding(top = 2.dp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        } else {
-            // Multiple payments
-            Column(
-                modifier = Modifier.padding(top = 5.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                group.payments.forEachIndexed { idx, p ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+        }
+
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.fine_action_edit)) },
+                leadingIcon = { Icon(Icons.Outlined.Edit, null, tint = MaterialTheme.colorScheme.primary) },
+                onClick = { menuExpanded = false; onEdit(group) }
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  EditFineDialog — jarima uchun to'langan summani tahrirlash
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun EditFineDialog(
+    group: PaymentGroup,
+    onDismiss: () -> Unit,
+    onConfirm: (Double) -> Unit,
+) {
+    val paidFine = group.totalFineAmount - group.unpaidFineAmount
+    var text by remember {
+        mutableStateOf(
+            if (paidFine % 1.0 == 0.0) paidFine.toLong().toString() else paidFine.toString()
+        )
+    }
+    val parsed = text.replace(",", ".").toDoubleOrNull()
+    val isValid = parsed != null && parsed >= 0.0 && parsed <= group.totalFineAmount
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.error.copy(0.1f)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "${idx + 1}.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f),
-                            modifier = Modifier.width(18.dp)
-                        )
-                        Text(
-                            text = formatSom(p.amount, context),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            text = formatDate(p.paymentDate),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.7f)
+                        Icon(
+                            Icons.Default.Warning,
+                            null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
-                    if (!p.note.isNullOrBlank()) {
-                        Text(
-                            text = p.note,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f),
-                            modifier = Modifier.padding(start = 18.dp),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                    Text(stringResource(R.string.fine_edit_dialog_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.fine_edit_total_label, formatCompactSom(group.totalFineAmount)),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(14.dp))
+
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { input ->
+                        text = input.filter { it.isDigit() || it == '.' || it == ',' }
+                    },
+                    label = { Text(stringResource(R.string.fine_edit_amount_label)) },
+                    singleLine = true,
+                    isError = !isValid,
+                    supportingText = {
+                        if (!isValid) Text(
+                            stringResource(R.string.fine_edit_range_error, group.totalFineAmount.toLong().toString()),
+                            color = MaterialTheme.colorScheme.error
                         )
+                    },
+                    leadingIcon = { Icon(Icons.Default.Payments, contentDescription = null) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(22.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    Button(
+                        onClick = { parsed?.let(onConfirm) },
+                        enabled = isValid,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text(stringResource(R.string.action_save), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
         }
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  WaiveFineConfirmDialog — jarimani kechirishni tasdiqlash
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun WaiveFineConfirmDialog(
+    group: PaymentGroup,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(MaterialTheme.colorScheme.error.copy(0.1f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Outlined.Delete,
+                    null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        },
+        title = { Text(stringResource(R.string.fine_waive_dialog_title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+        text = {
+            Text(
+                stringResource(R.string.fine_waive_confirm_message, formatCompactSom(group.unpaidFineAmount)),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        confirmButton = {
+            Button(onClick = onConfirm, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), shape = RoundedCornerShape(12.dp)) {
+                Text(stringResource(R.string.fine_waive_confirm_button), fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(12.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
+    )
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PaymentSubRow — o'zgarishsiz mantiq, faqat weight/ellipsis bilan
+//  mustahkamlangan (uzun izoh / katta summa ustma-ust tushmasligi uchun)
+// ─────────────────────────────────────────────────────────────────────────────
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PaymentSubRow(
+    index: Int,
+    showIndex: Boolean,
+    payment: PaymentDomain,
+    onEdit: (PaymentDomain) -> Unit,
+    onDelete: (PaymentDomain) -> Unit,
+) {
+    val context = LocalContext.current
+    var menuExpanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val backgroundAlpha by animateFloatAsState(
+        targetValue = if (isPressed || menuExpanded) 1f else 0f,
+        animationSpec = tween(120),
+        label = "payment_sub_row_bg"
+    )
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.06f * backgroundAlpha))
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = { /* oddiy bosish — hech narsa qilmaydi */ },
+                    onLongClick = { menuExpanded = true }
+                )
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (showIndex) {
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "$index",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+
+            Column(modifier = Modifier.weight(1f)) { // ⭐ sana doim to'liq ko'rinadi
+                Text(
+                    text = formatSom(payment.amount, context),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!payment.note.isNullOrBlank()) {
+                    Text(
+                        text = payment.note,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(Modifier.width(8.dp))
+
+            Text(
+                text = formatDate(payment.paymentDate),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                maxLines = 1
+            )
+        }
+
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_edit)) },
+                leadingIcon = {
+                    Icon(
+                        Icons.Outlined.Edit,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                onClick = { menuExpanded = false; onEdit(payment) }
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                },
+                onClick = { menuExpanded = false; onDelete(payment) }
+            )
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditPaymentDialog(
+    payment: PaymentDomain,
+    onDismiss: () -> Unit,
+    onConfirm: (amount: Double, dateMillis: Long, note: String, year: Int, month: Int) -> Unit,
+) {
+    val context = LocalContext.current
+    val monthNames = stringArrayResource(R.array.month_names)
+
+    var amountText by remember {
+        mutableStateOf(
+            if (payment.amount % 1.0 == 0.0) payment.amount.toLong().toString()
+            else payment.amount.toString()
+        )
+    }
+    var noteText by remember { mutableStateOf(payment.note.orEmpty()) }
+    var selectedDateMillis by remember { mutableStateOf(payment.paymentDate) }
+    var selectedMonth by remember { mutableStateOf(payment.month) }
+    var selectedYear by remember { mutableStateOf(payment.year) }
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    val parsedAmount = amountText.replace(",", ".").toDoubleOrNull()
+    val isAmountValid = parsedAmount != null && parsedAmount > 0.0
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+
+                // ── Header ─────────────────────────────────────────────────
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(0.1f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Outlined.Edit,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.payment_edit_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(Modifier.height(22.dp))
+
+                // ── BO'LIM 1: To'lov ma'lumotlari ──────────────────────────
+                DialogSectionLabel(stringResource(R.string.payment_edit_section_details))
+                Spacer(Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { input ->
+                        amountText = input.filter { it.isDigit() || it == '.' || it == ',' }
+                    },
+                    label = { Text(stringResource(R.string.payment_edit_amount_label)) },
+                    singleLine = true,
+                    isError = !isAmountValid,
+                    supportingText = {
+                        if (!isAmountValid) {
+                            Text(
+                                stringResource(R.string.payment_amount_invalid),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    leadingIcon = { Icon(Icons.Default.Payments, contentDescription = null) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(10.dp))
+
+                // Sana — enabled=false + ustida shaffof clickable Box
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = formatDate(selectedDateMillis),
+                        onValueChange = {},
+                        enabled = false,
+                        label = { Text(stringResource(R.string.payment_edit_date_label)) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.CalendarMonth,
+                                contentDescription = null
+                            )
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                            disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                            disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() }
+                            ) { showDatePicker = true }
+                    )
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                // ── BO'LIM 2: Hisob davri (qaysi oy uchun) ─────────────────
+                DialogSectionLabel(stringResource(R.string.payment_edit_section_period))
+                Spacer(Modifier.height(8.dp))
+
+                MonthYearStepper(
+                    monthNames = monthNames,
+                    selectedMonth = selectedMonth,
+                    selectedYear = selectedYear,
+                    onChange = { month, year ->
+                        selectedMonth = month
+                        selectedYear = year
+                    }
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                // ── BO'LIM 3: Izoh ─────────────────────────────────────────
+                DialogSectionLabel(stringResource(R.string.payment_edit_section_note))
+                Spacer(Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = noteText,
+                    onValueChange = { noteText = it },
+                    placeholder = { Text(stringResource(R.string.payment_edit_note_placeholder)) },
+                    maxLines = 3,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                // ── Tugmalar ───────────────────────────────────────────────
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    Button(
+                        onClick = {
+                            parsedAmount?.let { amount ->
+                                onConfirm(
+                                    amount,
+                                    selectedDateMillis,
+                                    noteText.trim(),
+                                    selectedYear,
+                                    selectedMonth
+                                )
+                            }
+                        },
+                        enabled = isAmountValid,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                    ) {
+                        Text(stringResource(R.string.action_save), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+// PATCH — EditPaymentDialog ichidagi DatePickerDialog blokini SHU BILAN
+// ALMASHTIRING.
+//
+// MUAMMO: standart Material3 DatePickerDialog ichki qismlari (sarlavha,
+// hafta kunlari, kalendar to'ri) turli "tonal surface" ranglaridan
+// foydalanadi — natijada dialog bir xil emas, "yamalgan" ko'rinadi
+// (ayniqsa dark theme'da yoki custom color scheme'da chetlar ko'rinib
+// qoladi). Yechim: DatePickerDialog VA DatePicker'ning ikkalasiga ham
+// bir xil to'liq background (colorScheme.surface) va mos matn ranglarini
+// aniq belgilash.
+// ═══════════════════════════════════════════════════════════════════════════
+
+    if (showDatePicker) {
+        val datePickerState =
+            rememberDatePickerState(initialSelectedDateMillis = selectedDateMillis)
+
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { selectedDateMillis = it }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_ok),
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 0.dp,
+            colors = DatePickerDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            DatePicker(
+                state = datePickerState,
+                showModeToggle = false,
+                colors = DatePickerDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    headlineContentColor = MaterialTheme.colorScheme.onSurface,
+                    weekdayContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    subheadContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    navigationContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    yearContentColor = MaterialTheme.colorScheme.onSurface,
+                    currentYearContentColor = MaterialTheme.colorScheme.primary,
+                    selectedYearContentColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedYearContainerColor = MaterialTheme.colorScheme.primary,
+                    dayContentColor = MaterialTheme.colorScheme.onSurface,
+                    disabledDayContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                    selectedDayContentColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+                    todayContentColor = MaterialTheme.colorScheme.primary,
+                    todayDateBorderColor = MaterialTheme.colorScheme.primary,
+                ),
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  DialogSectionLabel — bo'limlarni ajratuvchi kichik sarlavha
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun DialogSectionLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  MonthYearStepper — YANGI: "◀ Iyun 2026 ▶" — DatePicker o'rniga.
+//  Nega bu ma'qul: oy/yil bu aniq KUN emas, DAVR — shuning uchun kun
+//  tanlashni talab qiluvchi DatePicker noto'g'ri metafora bo'lardi.
+//  Strelkalar bilan bosish har doim TO'G'RI qiymat beradi — validatsiya
+//  shart emas, xato kiritish imkonsiz.
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun MonthYearStepper(
+    monthNames: Array<String>,
+    selectedMonth: Int, // 1..12
+    selectedYear: Int,
+    onChange: (month: Int, year: Int) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(
+                onClick = {
+                    var m = selectedMonth - 1
+                    var y = selectedYear
+                    if (m < 1) {
+                        m = 12
+                        y -= 1
+                    }
+                    onChange(m, y)
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.payment_edit_prev_month),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Text(
+                text = "${monthNames[selectedMonth - 1]} $selectedYear",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            IconButton(
+                onClick = {
+                    var m = selectedMonth + 1
+                    var y = selectedYear
+                    if (m > 12) {
+                        m = 1
+                        y += 1
+                    }
+                    onChange(m, y)
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.payment_edit_next_month),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  DeletePaymentConfirmDialog — o'chirishni tasdiqlash
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun DeletePaymentConfirmDialog(
+    payment: PaymentDomain,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.error.copy(0.1f),
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.payment_delete_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(
+                    R.string.payment_delete_message,
+                    formatSom(payment.amount, context),
+                    formatDate(payment.paymentDate)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    stringResource(R.string.payment_delete_confirm),
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(12.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
+    )
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1687,23 +2719,27 @@ private fun EmptyPayments() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  formatSomCompact — katta summalarni ixcham ko'rsatish
-//  500 000  → "500k so'm"
-//  1 400 000 → "1.4 mln so'm"
-//  2 000 000 000 → "2 mlrd so'm"
-// ─────────────────────────────────────────────────────────────────────────────
-
 private fun formatSomCompact(amount: Double, context: Context): String {
     val suffix: String
     val value: Double
     when {
-        amount >= 1_000_000_000 -> { value = amount / 1_000_000_000.0; suffix = "mlrd" }
-        amount >= 1_000_000     -> { value = amount / 1_000_000.0;     suffix = "mln"  }
-        amount >= 1_000         -> { value = amount / 1_000.0;         suffix = "k"    }
-        else                    -> return context.getString(R.string.amount_som,
-            NumberFormat.getNumberInstance(Locale("uz","UZ"))
-                .format(amount.toLong()))
+        amount >= 1_000_000_000 -> {
+            value = amount / 1_000_000_000.0; suffix = "mlrd"
+        }
+
+        amount >= 1_000_000 -> {
+            value = amount / 1_000_000.0; suffix = "mln"
+        }
+
+        amount >= 1_000 -> {
+            value = amount / 1_000.0; suffix = "k"
+        }
+
+        else -> return context.getString(
+            R.string.amount_som,
+            NumberFormat.getNumberInstance(Locale("uz", "UZ"))
+                .format(amount.toLong())
+        )
     }
     // Kasr qismi 0 bo'lsa yashirish: 2.0 mln → "2 mln", 1.4 mln → "1.4 mln"
     val formatted = if (value % 1.0 == 0.0) value.toLong().toString()
@@ -1711,46 +2747,6 @@ private fun formatSomCompact(amount: Double, context: Context): String {
     return context.getString(R.string.amount_som, "$formatted $suffix")
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  ESLATMA: Quyidagi import qo'shing (agar yo'q bo'lsa):
-//  import androidx.compose.ui.graphics.graphicsLayer
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  ESLATMA: Quyidagi import qo'shing (agar yo'q bo'lsa):
-//  import androidx.compose.ui.graphics.graphicsLayer
-// ─────────────────────────────────────────────────────────────────────────────
-
-
-
-@Composable
-private fun PaymentGroupRow(group: PaymentGroup) {
-    val MonthNamesUz = stringArrayResource(R.array.month_names)
-
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "${MonthNamesUz[group.month - 1]} ${group.year}",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            PaymentStatusPill(status = group.status, amount = group.totalPaid,contex = LocalContext.current)
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Column(
-            modifier = Modifier.padding(start = 2.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            group.payments.forEach { PaymentLine(it) }
-        }
-    }
-}
 
 @Composable
 private fun PaymentLine(payment: PaymentDomain) {
@@ -1806,15 +2802,15 @@ private fun PaymentLine(payment: PaymentDomain) {
 }
 
 @Composable
-private fun PaymentStatusPill(status: PaymentStatus, amount: Double,contex: Context) {
+private fun PaymentStatusPill(status: PaymentStatus, amount: Double, contex: Context) {
     val (label, color) = when (status) {
-        PaymentStatus.FULL ->stringResource(R.string.payment_status_full) to Color(0xFF34C759)
+        PaymentStatus.FULL -> stringResource(R.string.payment_status_full) to Color(0xFF34C759)
         PaymentStatus.PARTIAL -> stringResource(R.string.payment_status_partial) to Color(0xFFFF9500)
         PaymentStatus.PENDING -> stringResource(R.string.payment_status_pending) to Color(0xFFFF3B30)
     }
     Surface(color = color.copy(alpha = 0.12f), shape = RoundedCornerShape(8.dp)) {
         Text(
-            text = "$label · ${formatSom(amount,contex)}",
+            text = "$label · ${formatSom(amount, contex)}",
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
@@ -1822,8 +2818,6 @@ private fun PaymentStatusPill(status: PaymentStatus, amount: Double,contex: Cont
         )
     }
 }
-
-
 
 
 // ── Kichik composable'lar ─────────────────────────────────────────────────────
@@ -1839,8 +2833,16 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -1909,6 +2911,15 @@ private fun ErrorState(message: String, modifier: Modifier = Modifier) {
 // Yordamchi funksiyalar
 // ----------------------------------------------------------------------------------
 
+
+fun formatCompactSom(amount: Double): String {
+    return when {
+        amount >= 1_000_000 -> "${(amount / 1_000_000).toInt()}M"
+        amount >= 1_000 -> "${(amount / 1_000).toInt()}K"
+        else -> amount.toInt().toString()
+    }
+}
+
 private fun formatSom(amount: Double, context: Context): String {
     val formatter = NumberFormat.getNumberInstance(Locale("uz", "UZ"))
     return context.getString(R.string.amount_som, formatter.format(amount.toLong()))
@@ -1917,9 +2928,10 @@ private fun formatSom(amount: Double, context: Context): String {
 private fun formatDate(timestampMillis: Long): String =
     SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(timestampMillis))
 
-private fun formatContractPeriod(checkInDate: Long, endDate: Long?,context: Context): String {
+private fun formatContractPeriod(checkInDate: Long, endDate: Long?, context: Context): String {
     val fmt = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
     val start = fmt.format(Date(checkInDate))
-    val end = endDate?.let { fmt.format(Date(it)) } ?: context.getString(R.string.contract_period_open_end)
+    val end = endDate?.let { fmt.format(Date(it)) }
+        ?: context.getString(R.string.contract_period_open_end)
     return context.getString(R.string.contract_period, start, end)
 }

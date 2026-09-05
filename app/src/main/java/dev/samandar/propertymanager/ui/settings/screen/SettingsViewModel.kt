@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.samandar.propertymanager.R
 import dev.samandar.propertymanager.feature.backup.data.worker.BackupScheduler
 import dev.samandar.propertymanager.feature.backup.domain.model.BackupStatus
 import dev.samandar.propertymanager.feature.backup.domain.repository.BackupRepository
@@ -57,6 +58,9 @@ class SettingsViewModel @Inject constructor(
     internal companion object {         // private → internal
         val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
 
+        val FINE_ENABLED_KEY = booleanPreferencesKey("fine_enabled")
+        val FINE_AMOUNT_KEY = androidx.datastore.preferences.core.doublePreferencesKey("fine_amount")
+
     }
 
     // ── UI State ──────────────────────────────────────────────────────────────
@@ -72,6 +76,41 @@ class SettingsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = false,
         )
+
+
+
+    // ── Jarima sozlamalari ─────────────────────────────────────────────────────
+
+    val isFineEnabled: StateFlow<Boolean> = context.dataStore.data
+        .map { prefs -> prefs[FINE_ENABLED_KEY] ?: false }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val dailyFineAmount: StateFlow<Double> = context.dataStore.data
+        .map { prefs -> prefs[FINE_AMOUNT_KEY] ?: 0.0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.0)
+
+    // Jarimani yoqish/o'chirish
+    fun toggleFineSystem(enabled: Boolean) {
+        viewModelScope.launch {
+            context.dataStore.edit { prefs ->
+                prefs[FINE_ENABLED_KEY] = enabled
+                // Agar tizimni o'chirsa, jarimani 0 ga tushirib qo'yishimiz mumkin
+                if (!enabled) prefs[FINE_AMOUNT_KEY] = 0.0
+            }
+        }
+    }
+
+    // Jarima summasini yangilash
+    fun updateFineAmount(amount: Double) {
+        viewModelScope.launch {
+            context.dataStore.edit { prefs ->
+                prefs[FINE_AMOUNT_KEY] = amount
+            }
+        }
+    }
+
+
+
 
     fun toggleDarkMode(enabled: Boolean) {
         viewModelScope.launch {
@@ -162,7 +201,7 @@ class SettingsViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isLoading = false,
-                statusMessage = "Hisobdan chiqildi",
+                statusMessage = context.getString(R.string.status_logged_out),
                 isError = false,
                 isSuccess = false,
             )
@@ -176,7 +215,7 @@ class SettingsViewModel @Inject constructor(
 
     fun performBackup() {
         if (!isLoggedIn.value) {
-            _uiState.update { it.copy(statusMessage = "Avval Google hisobiga kiring") }
+            _uiState.update { it.copy(statusMessage = context.getString(R.string.status_login_required)) }
             return
         }
         launchBackupJob { repository.performBackup() }
@@ -184,7 +223,7 @@ class SettingsViewModel @Inject constructor(
 
     fun performRestore() {
         if (!isLoggedIn.value) {
-            _uiState.update { it.copy(statusMessage = "Avval Google hisobiga kiring") }
+            _uiState.update { it.copy(statusMessage = context.getString(R.string.status_login_required)) }
             return
         }
         launchBackupJob { repository.performRestore() }
@@ -206,7 +245,8 @@ class SettingsViewModel @Inject constructor(
                             isLoading = false,
                             isError = true,
                             isSuccess = false,
-                            statusMessage = e.localizedMessage ?: "Noma'lum xatolik",
+                            statusMessage = e.localizedMessage
+                                ?: context.getString(R.string.error_unknown),
                         )
                     }
                 }
@@ -225,7 +265,7 @@ class SettingsViewModel @Inject constructor(
         } else {
             _uiState.update {
                 it.copy(
-                    statusMessage = "Internet ulanmagan. Iltimos, internet yoqing.",
+                    statusMessage = context.getString(R.string.status_no_internet),
                     isError = true,
                     isSuccess = false,
                 )
@@ -247,14 +287,14 @@ class SettingsViewModel @Inject constructor(
                     isLoading = true,
                     isError = false,
                     isSuccess = false,
-                    statusMessage = "Jarayon boshlandi…",
+                    statusMessage = context.getString(R.string.status_process_started),
                 )
 
                 BackupStatus.Success -> current.copy(
                     isLoading = false,
                     isSuccess = true,
                     isError = false,
-                    statusMessage = "Muvaffaqiyatli bajarildi!",
+                    statusMessage = context.getString(R.string.status_success),
                 )
 
                 is BackupStatus.Error -> current.copy(

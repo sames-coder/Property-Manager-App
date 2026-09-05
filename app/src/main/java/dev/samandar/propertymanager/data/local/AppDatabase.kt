@@ -15,9 +15,11 @@ import dev.samandar.propertymanager.data.local.entity.*
         TenantEntity::class,
         ContractEntity::class,
         PaymentEntity::class,
-        RoomTariffEntity::class
+        RoomTariffEntity::class,
+        HouseEntity::class
+
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -27,6 +29,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDao(): TenantDao
     abstract fun contractDao(): ContractDao
     abstract fun paymentDao(): PaymentDao
+    abstract fun houseDao(): HouseDao
 
     companion object {
         @Volatile

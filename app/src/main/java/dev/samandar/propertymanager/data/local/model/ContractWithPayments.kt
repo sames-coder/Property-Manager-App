@@ -6,6 +6,7 @@ import dev.samandar.propertymanager.data.local.entity.ContractEntity
 import dev.samandar.propertymanager.data.local.entity.PaymentEntity
 import dev.samandar.propertymanager.data.mapper.toDomain
 import dev.samandar.propertymanager.domain.model.ContractDomain
+import dev.samandar.propertymanager.domain.model.ContractStatus
 import dev.samandar.propertymanager.domain.model.PaymentDomain
 import dev.samandar.propertymanager.domain.model.PaymentStatus
 
@@ -27,7 +28,7 @@ data class ContractWithPayments(
             checkInDate = contract.checkInDate,
             endDate = contract.endDate,
             agreedPrice = contract.agreedPrice,
-            status = dev.samandar.propertymanager.domain.model.ContractStatus.valueOf(contract.status),
+            status = ContractStatus.valueOf(contract.status),
             // Mana bu qator xatolikni yo'qotadi:
             payments = payments.map { paymentEntity ->
                 PaymentDomain(
@@ -39,10 +40,15 @@ data class ContractWithPayments(
                     note = paymentEntity.note,
                     isPaid = paymentEntity.isPaid,
                     year = paymentEntity.year,
-                    month = paymentEntity.month
+                    month = paymentEntity.month,
+                    houseId = paymentEntity.houseId,
+                    fineAmount = paymentEntity.fineAmount,
+                    delayDays = paymentEntity.delayDays,
+                    totalToPay = paymentEntity.totalToPay
                 )
             },
-            tariffId = contract.tariffId
+            tariffId = contract.tariffId,
+            houseId = contract.houseId
         )
     }
 }

@@ -318,6 +318,7 @@ fun AddRoomScreen(
                         add(
                             TariffDomain(
                                 id = 0,
+                                roomId = 0, // <-- Yangi xona bo'lgani uchun 0 berib ketamiz
                                 price = price1.replace(" ", "").toDoubleOrNull() ?: 0.0,
                                 totalCapacity = cap1.toIntOrNull() ?: 0,
                                 occupiedCount = 0,
@@ -328,6 +329,7 @@ fun AddRoomScreen(
                             add(
                                 TariffDomain(
                                     id = 0,
+                                    roomId = 0, // <-- Bu yerga ham 0 beriladi
                                     price = price2.replace(" ", "").toDoubleOrNull() ?: 0.0,
                                     totalCapacity = cap2.toIntOrNull() ?: 0,
                                     occupiedCount = 0,
@@ -336,6 +338,7 @@ fun AddRoomScreen(
                             )
                         }
                     }
+
                     viewModel.addRoom(
                         number = roomNumber,
                         category = category,
